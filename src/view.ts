@@ -190,7 +190,7 @@ export class View {
 	effects(c: Pen, t: number, id: number) {
 		this.fx = this.fx.filter((a) => t - a.t < 1000);
 		for (const a of this.fx) {
-			const f = (t - a.t) / 1000,
+			const f = Math.max(0, t - a.t) / 1000,
 				x = this.sx(a.x),
 				y = this.sy(a.y);
 			c.globalAlpha = 1 - f * f;

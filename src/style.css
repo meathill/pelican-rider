@@ -273,3 +273,8 @@ input[type="checkbox"] {
 :lang(zh) h2 {
 	font-weight: 900;
 }
+.mic {
+	position: absolute;
+	right: 130px;
+	bottom: 33px;
+}
