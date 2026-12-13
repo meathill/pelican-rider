@@ -1,0 +1,275 @@
+@import "@fontsource/kalam/latin-700.css";
+@import "@fontsource/lilita-one/latin-400.css";
+@import "@phosphor-icons/web/bold/style.css";
+* {
+	box-sizing: border-box;
+}
+:root {
+	--ink: #192539;
+	--gold: #ffcb39;
+	--red: #f14637;
+	--paper: #fffdf4;
+	color: var(--ink);
+	font:
+		700 22px Kalam,
+		"PingFang SC",
+		sans-serif;
+}
+canvas {
+	display: block;
+	touch-action: none;
+}
+#game {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	cursor: crosshair;
+}
+main {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	width: 1440px;
+	height: 880px;
+	transform: translate(-50%, -50%) scale(var(--scale, 1));
+	pointer-events: none;
+	user-select: none;
+}
+button,
+input,
+select,
+.box,
+#art {
+	pointer-events: auto;
+}
+button,
+input,
+select {
+	font: inherit;
+	color: inherit;
+}
+button,
+select {
+	cursor: pointer;
+}
+button {
+	background: var(--paper);
+	display: inline-flex;
+	justify-content: center;
+	align-items: center;
+	gap: 12px;
+	padding: 8px 18px;
+	border: 3px solid var(--ink);
+	border-radius: 14px 10px 13px 9px;
+	box-shadow: 3px 4px var(--ink);
+	transition:
+		translate 0.12s,
+		box-shadow 0.12s,
+		background 0.12s;
+}
+button:hover,
+button:focus-visible {
+	background: #ffdf76;
+	translate: 0 -3px;
+	box-shadow: 4px 7px var(--ink);
+}
+button:active {
+	translate: 2px 3px;
+	box-shadow: 1px 1px;
+}
+button:disabled {
+	opacity: 0.45;
+	pointer-events: none;
+}
+button i {
+	font-size: 1.15em;
+}
+.yellow,
+.selected {
+	background: var(--gold);
+}
+.row {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 18px;
+}
+.top {
+	position: absolute;
+	top: 35px;
+	right: 48px;
+	display: flex;
+	gap: 16px;
+}
+.top button,
+.small {
+	height: 52px;
+	min-width: 52px;
+	padding: 0 12px;
+	font-size: 23px;
+}
+.play {
+	position: absolute;
+	left: 174px;
+	top: 473px;
+	width: 375px;
+	display: grid;
+	gap: 20px;
+	transform: rotate(-2deg);
+}
+.play > button {
+	width: 100%;
+	height: 80px;
+	font:
+		normal 33px "Lilita One",
+		sans-serif;
+	text-transform: uppercase;
+	letter-spacing: 1px;
+	box-shadow: 5px 6px var(--ink);
+	border-width: 4px;
+	border-radius: 15px 10px 14px 11px;
+	justify-content: flex-start;
+	padding: 0 30px;
+	gap: 18px;
+}
+.play > button:hover {
+	box-shadow: 6px 9px var(--ink);
+}
+.play > button i:last-child {
+	margin-left: auto;
+	font-size: 29px;
+}
+.plain,
+.plain:hover {
+	border: 0;
+	box-shadow: none;
+	background: transparent;
+	font-size: 23px;
+	padding: 5px 7px;
+	white-space: nowrap;
+}
+.plain:hover {
+	background: linear-gradient(
+		transparent 35%,
+		#ffdb56 36% 80%,
+		transparent 81%
+	);
+}
+.bottom {
+	position: absolute;
+	bottom: 40px;
+	left: 130px;
+	gap: 35px;
+}
+.shade {
+	position: absolute;
+	inset: -100vh -100vw;
+	background: #19253963;
+	pointer-events: auto;
+}
+.box {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	transform: translate(-50%, -50%) rotate(-0.8deg);
+	background: var(--paper);
+	padding: 45px 52px;
+	width: 610px;
+	text-align: center;
+	border: 4px solid;
+	border-radius: 14px 10px;
+	box-shadow: 9px 10px var(--ink);
+	display: grid;
+	gap: 20px;
+}
+.box:before {
+	content: "";
+	position: absolute;
+	top: -19px;
+	left: 39%;
+	width: 22%;
+	height: 38px;
+	background: #ffda62b8;
+	transform: rotate(4deg);
+}
+h2,
+h3,
+p {
+	margin: 0;
+}
+h2 {
+	font:
+		normal 46px "Lilita One",
+		sans-serif;
+	line-height: 1.18;
+}
+label,
+.between {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 18px;
+	text-align: left;
+}
+input,
+select {
+	background: #f5efde;
+	border: 2px solid;
+	border-radius: 9px;
+	width: 220px;
+	padding: 5px 10px;
+	accent-color: var(--red);
+}
+input[type="checkbox"] {
+	width: 26px;
+	height: 26px;
+}
+#art {
+	margin: auto;
+	background: #f6f4e8;
+	border-radius: 18px;
+	cursor: crosshair;
+}
+.tools {
+	position: absolute;
+	bottom: 26px;
+	left: 100px;
+	gap: 14px;
+}
+.result {
+	width: 740px;
+	gap: 13px;
+	padding: 32px 44px;
+	transform: translate(-50%, -50%);
+}
+.result canvas {
+	width: 100%;
+}
+.result button {
+	font-size: 21px;
+}
+.crash {
+	top: 37%;
+	width: 550px;
+	padding: 27px;
+	gap: 12px;
+}
+.crash .yellow {
+	min-width: 212px;
+}
+.note {
+	position: absolute;
+	top: 115px;
+	left: 50%;
+	transform: translateX(-50%);
+	background: var(--gold);
+	padding: 7px 18px;
+	border: 2px solid;
+	border-radius: 8px;
+	z-index: 5;
+}
+:lang(zh) button,
+:lang(zh) h2 {
+	font-weight: 900;
+}
