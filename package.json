@@ -4,11 +4,13 @@
 	"type": "module",
 	"scripts": {
 		"dev": "vite",
+		"portable": "node scripts/portable.ts",
+		"preview": "vite preview --port 5195 --strictPort",
 		"build": "vite build",
 		"test": "vitest run",
 		"typecheck": "tsc --noEmit",
-		"format": "biome format --write src tests index.html package.json tsconfig.json vite.config.ts",
-		"check": "biome format src tests index.html package.json tsconfig.json vite.config.ts"
+		"format": "biome format --write src tests scripts index.html package.json tsconfig.json vite.config.ts",
+		"check": "biome format src tests scripts index.html package.json tsconfig.json vite.config.ts"
 	},
 	"dependencies": {
 		"@fontsource/kalam": "^5.3.1",

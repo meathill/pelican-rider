@@ -1,41 +1,36 @@
-# Pelican Rider（暂定中文名：鹈鹕骑行 / 鹈鹕画线大乱斗）
+# Pelican Rider · 鹈鹕画线大乱斗
 
-4 只骑自行车的鹈鹕在同一张笔记本纸上边骑边画线：给自己铺路，给别人使坏，用橡皮擦拆掉对手的桥。2 分钟内跑得最远的鹈鹕获胜。
+四只鹈鹕，一张草稿纸，两分钟友尽。
 
-致敬 Free Rider / Line Rider 的画线物理玩法，以及 AI 圈的「鹈鹕骑自行车」梗。
+在桌面浏览器里边骑边画。你搭的桥对手也能用，你拆的桥可能正是自己要走的路。两分钟内到过最远处的鹈鹕获胜，相同成绩按先到者优先。
 
-- 🎯 目标赛事：[OpenGame Game Jam #1](https://opengame.io/jam)，赛道 **Party, Social & Sandbox**
-- ⏰ 截止：**2026-12-19 15:59（上海时间）**
-- 🏆 可跨投 Chroma Awards Season 2（2027-01-08 截止）
+## 开始玩
 
-## 核心玩法
+已有单文件版时，直接用浏览器打开 `output/pelican-rider.html`，单人游戏无需联网。和朋友玩推荐使用 HTTPS 或本地预览，选择「多人联机」创建房间，分享六位房间码。
 
-- **准备 15 秒**：在起始框里放置鹈鹕、给鹈鹕涂鸦（眼睛、帽子等标识）、提前画线或挖坑。
-- **竞速 2 分钟**：自动前进 + 倾斜 / 小跳，鼠标实时画线、擦线；每人颜色不同，所有线对所有人生效。
-- **行程换橡皮**：擦自己的线免费无限；擦别人或公共地形的线，要用自己骑出来的距离 1:1 兑换。
-- **重生选择**：摔出界后显示成绩，可选「原地重生」或「起点重生」（明修栈道，暗渡陈仓）。
-- **模式**：单人 + 3 只 AI 鹈鹕（离线可玩）、快速匹配、房间码联机（纯 WebRTC，无游戏服务器）。
-- **附加**：同步语音聊天（默认关闭、按需开启）、本地录像并下载回放视频、OpenGame 排行榜、中英双语。
+- 点击「单人开赛」直接对战三只 AI。点击下方地图名或难度，选择五张地图之一或随机。
+- 准备阶段有 15 秒。拖动自己的鹈鹕选位，单击它涂鸦，也可以提前画坡。
+- 自行车自动前进。左键拖动画路，按住右键擦除，`E` 切换工具。自己的线免费擦，每累计骑行 1 米可擦掉 1 米其他轨道。
+- `A/D` 或左右键控制倾斜，双轮着地时按空格跳跃。滚轮缩放，`Esc` 打开设置，联机时比赛继续。
+- 摔车后按 `R` 立即回最后安全点，或选择回起点。2.5 秒后自动回场，保留成绩和擦除额度。
+- 语音须手动开启，默认按住 `V` 说话。用 `F9` 开始或停止录像，在结算页下载最近一段。自动录像和录入语音默认关闭，视频仅在本地生成。
 
-## 文档
+## 开发与构建
 
-- 完整设计与实现说明：[PRD.md](./PRD.md)
+使用 Node.js 24+ 和 pnpm。技术栈为 TypeScript、Canvas 2D、Planck、Trystero、WebAudio 和 OpenGame SDK。
 
-## 开发（计划）
-
-```bash
-npm install
-npm run dev      # 本地开发
-npm run build    # 输出 dist/，index.html 在根目录
+```sh
+pnpm install --frozen-lockfile
+pnpm run dev
+pnpm build
+pnpm run preview
+pnpm run portable
 ```
 
-技术栈：Vite + TypeScript + Canvas 2D + Planck.js（物理）+ Trystero（WebRTC）+ @opengamehq/sdk。
+标准构建输出到 `dist/`，使用相对路径。预览默认使用 5195 端口。`portable` 另外生成可双击的单文件。第三方许可见 [third-party.txt](public/third-party.txt)。
 
-发布到 OpenGame：
+联机使用公共 Nostr 信令与 WebRTC。快速匹配等待 6 秒，空座由 AI 补齐。房主模拟比赛，其他玩家掉线由 AI 接管，房主离开会结束本局。公共中继可用性和双方网络环境会影响连接，未配置专用 TURN。
 
-```bash
-npm i -g @opengamehq/cli
-opengame setup
-opengame check . --build
-opengame deploy
-```
+OpenGame 环境下分别提交单人与联机成绩。脱离平台时按模式在浏览器保存个人最佳和最近十局。参赛前须在平台预览中验证邀请、排行榜、语音权限及审核状态。
+
+[测试指南](TESTING.md) · [设计文档](PRD.md) · [OpenGame Game Jam #1](https://opengame.io/jam)

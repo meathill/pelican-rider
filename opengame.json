@@ -1,0 +1,10 @@
+{
+  "title":"Pelican Rider",
+  "build":{"command":"npm run build","output":"dist"},
+  "controls":["keyboard","mouse"],
+  "players":{"mode":"online","min":1,"max":4},
+  "leaderboards":[
+    {"key":"best_distance_solo","order":"desc","label":"Best Distance - Solo (m)","min":0,"max":20000},
+    {"key":"best_distance_online","order":"desc","label":"Best Distance - Online (m)","min":0,"max":20000}
+  ]
+}

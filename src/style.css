@@ -1,6 +1,6 @@
 @import "@fontsource/kalam/latin-700.css";
 @import "@fontsource/lilita-one/latin-400.css";
-@import "@phosphor-icons/web/bold/style.css";
+@import "./icons.css";
 * {
 	box-sizing: border-box;
 }
@@ -277,4 +277,32 @@ input[type="checkbox"] {
 	position: absolute;
 	right: 130px;
 	bottom: 33px;
+}
+.rec {
+	position: absolute;
+	right: 52px;
+	bottom: 32px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+.red {
+	background: #f14637;
+	color: white;
+	border-color: var(--ink);
+}
+#elapsed {
+	position: absolute;
+	bottom: 54px;
+}
+#scores {
+	max-height: 392px;
+	overflow: auto;
+}
+.result .row {
+	gap: 9px;
+}
+.result .row button {
+	white-space: nowrap;
+	padding: 9px 13px;
 }

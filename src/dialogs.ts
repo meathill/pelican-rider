@@ -34,7 +34,7 @@ export function settings(m?: Match) {
 			(m ? btn("home", tr("home"), "house") : ""),
 	);
 }
-export function results(game: Match) {
+export function results(game: Match, url: string) {
 	const order = game.order();
 	const most = [...order].sort((a, b) => b.spent - a.spent)[0];
 	const fall = [...order].sort((a, b) => b.falls - a.falls)[0];
@@ -49,7 +49,8 @@ export function results(game: Match) {
 			btn("again", tr("again"), "arrows-clockwise", "yellow") +
 			btn("board", tr("board"), "trophy") +
 			btn("home", tr("home"), "house") +
-			"</div>",
+			"</div>" +
+			(url ? btn("download", tr("download"), "download-simple") : ""),
 		"result",
 	).replace('id="award"></p>', 'id="award">' + escapeText(prize) + "</p>");
 }
@@ -72,13 +73,13 @@ export function resultArt(game: Match, seat: number) {
 		"</span></div>";
 	game.order().forEach((r, i) => {
 		const x = [245, 85, 405, 555][i],
-			y = 141 + i * 15;
+			y = 141 + i * 11;
 		ctx.fillStyle = colors[r.id];
 		ctx.fillRect(x - 66, y, 132, 90);
 		label(ctx, String(i + 1), x, y + 13, 22);
 		ctx.save();
 		ctx.translate(x, y - 39);
-		ctx.scale(0.6, 0.6);
+		ctx.scale(0.56, 0.56);
 		bird(ctx, r.id, 1, i, r.art, 0, i === 3 ? 0.8 : 0);
 		ctx.restore();
 		rows.innerHTML +=

@@ -56,7 +56,10 @@ export class View {
 			this.x +=
 				((prep ? 1 : r.x + 7 + clamp(r.vx * 0.2, 0, 4)) - this.x) *
 				(prep ? 0.12 : 0.16);
-			this.y += ((prep ? 2.5 : clamp(r.y + 2, -6, 120)) - this.y) * 0.08;
+			this.y +=
+				((prep ? 2.5 : clamp(r.y + 2, m.map === 0 && r.x < 42 ? -1 : -6, 120)) -
+					this.y) *
+				0.08;
 		}
 		scenery(c, this.x * 9, m.map);
 		if (prep) {
@@ -106,16 +109,39 @@ export class View {
 			c.globalAlpha = 1;
 		}
 		if (!prep && m.map === 0) {
+			if (r.x < 35 && !Number.isFinite(m.ground(28, 2, 7))) {
+				c.save();
+				c.lineDashOffset = -t * 0.04;
+				c.setLineDash([9, 12]);
+				const a = this.sx(24),
+					b = this.sx(32);
+				poly(
+					c,
+					[
+						[a, this.sy(1)],
+						[b, this.sy(0)],
+					],
+					colors[id],
+					3,
+				);
+				c.setLineDash([]);
+				oval(c, a, this.sy(1), 8, 8, white, 3, colors[id]);
+				oval(c, b, this.sy(0), 8, 8, white, 3, colors[id]);
+				const u = (t % 1500) / 1500;
+				oval(c, a + u * (b - a), this.sy(1 - u), 7, 7, gold, 2);
+				c.restore();
+			}
 			const hints = [
 				choose("Draw a bridge!", "画一座桥！"),
 				choose("Space to hop", "空格跳跃"),
 				choose("Right click to erase", "右键擦除"),
 			];
 			[28, 65, 105].forEach((x, i) => {
-				if (this.sx(x) > -150 && m.tick < 2100)
+				if (this.sx(x) > 100 && (m.tick < 2100 || (i === 0 && r.x < 32)))
 					label(c, hints[i], this.sx(x), this.sy(6), 26, "#275988");
 			});
 		}
+		const edges = [0, 0];
 		const all = m.riders.filter((o) => o !== r);
 		all.push(r);
 		for (const o of all) {
@@ -124,7 +150,7 @@ export class View {
 				s = this.scale / 74;
 			if (o !== r && (x < 60 || x > 1380 || y < 70 || y > 840)) {
 				const xx = clamp(x, 86, 1350),
-					yy = clamp(y, 244, 758);
+					yy = 320 + edges[Number(x > 720)]++ * 132;
 				tag(
 					c,
 					(x < 720 ? "◀ " : "") +
@@ -143,6 +169,11 @@ export class View {
 			c.translate(x, y);
 			c.rotate(-o.angle);
 			c.scale(s, s);
+			const landed = this.fx.findLast((a) => a.e === "land" && a.id === o.id);
+			if (landed) {
+				const k = clamp((t - landed.t) / 210, 0, 1);
+				c.scale(1, 1 - 0.15 * Math.sin(k * Math.PI));
+			}
 			if (o.vx > 12 && !o.down) {
 				for (let k = 0; k < 3; k++)
 					poly(
@@ -199,7 +230,23 @@ export class View {
 					const px = x + Math.sin(j * 4) * 120 * f,
 						py = y - 200 * f + 250 * f * f + j * 3;
 					if (a.e === "land") oval(c, px, py + 34, 10 * f, 6 * f, "#aca59588");
-					else star(c, px, py, 10);
+					else if (j % 2) star(c, px, py, 10);
+					else {
+						c.save();
+						c.translate(px, py);
+						c.rotate(j + f * 5);
+						oval(c, 0, 0, 5, 14, white, 1.5);
+						poly(
+							c,
+							[
+								[0, -9],
+								[0, 18],
+							],
+							ink,
+							1.5,
+						);
+						c.restore();
+					}
 				}
 			} else if (a.e !== "jump" && (a.id === id || a.e === "cut"))
 				tag(
@@ -236,7 +283,7 @@ export class View {
 			);
 			const max = Math.max(50, m.order()[0].best);
 			for (const o of m.riders) {
-				const x = 480 + (480 * o.x) / max;
+				const x = 480 + (480 * Math.max(0, o.x)) / max;
 				oval(c, x, 123, 8, 8, colors[o.id], 2);
 				poly(
 					c,

@@ -28,3 +28,11 @@ it("首次达到相同最远距离者胜，回起点不减分", () => {
 	expect(m.order()[0].id).toBe(1);
 	expect(m.riders[0].best).toBe(50);
 });
+it("结算按十分之一米判断平局", () => {
+	const m = new Match(1);
+	m.riders[0].best = 10.032;
+	m.riders[1].best = 10.008;
+	m.riders[0].at = 400;
+	m.riders[1].at = 370;
+	expect(m.order()[0].id).toBe(1);
+});

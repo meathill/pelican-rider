@@ -1,3 +1,4 @@
+import { bird } from "./bird";
 import { ink, oval, paint, poly, white, gold, type Pen } from "./bird";
 export const sheet = document.createElement("canvas");
 export function paper(w: number, h: number, d: number) {
@@ -142,4 +143,17 @@ export function scenery(c: Pen, offset: number, map: number) {
 		label(c, "v = d / t", x + 180, 700, 32, "#91a7b1");
 	}
 	c.restore();
+}
+
+export function setIcon() {
+	const favicon = document.createElement("canvas");
+	favicon.width = favicon.height = 64;
+	const fc = favicon.getContext("2d")!;
+	fc.translate(15, 80);
+	fc.scale(0.5, 0.5);
+	bird(fc, 0, 1, 1, [], 0, 0, true);
+	const link = document.createElement("link");
+	link.rel = "icon";
+	link.href = favicon.toDataURL();
+	document.head.append(link);
 }

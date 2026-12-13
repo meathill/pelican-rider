@@ -1,3 +1,4 @@
+import { storage } from "./storage";
 import type { Room } from "trystero";
 import { Voice } from "./voice";
 import type { Sound } from "./audio";
@@ -10,7 +11,7 @@ import {
 	blend,
 	code,
 } from "./protocol";
-import { back, btn, tr, choose, panel, tool, mapName, options } from "./menu";
+import { back, btn, tr, panel, tool, mapName, options } from "./menu";
 import { escapeText } from "./dialogs";
 import type { Key } from "./locale";
 export function multiplayer() {
@@ -20,8 +21,7 @@ export function multiplayer() {
 			tr("nickname") +
 			'<input id="name" maxlength="12" value="' +
 			escapeText(
-				localStorage.getItem("name") ||
-					"Pelican" + Math.floor(Math.random() * 999),
+				storage.getItem("name") || "Pelican" + Math.floor(Math.random() * 999),
 			).replaceAll('"', "&quot;") +
 			'"></label>' +
 			btn("match", tr("match"), "lightning", "yellow") +
@@ -141,6 +141,8 @@ export class Party {
 		const i = this.players.findIndex((p) => p.id === id);
 		if (i < 0) return;
 		if (this.game) {
+			this.game.keys[i].lean = 0;
+			this.game.keys[i].hop = false;
 			this.players[i].id = "";
 			this.game.riders[i].ai = true;
 			this.game.riders[i].name += " · AI";
@@ -159,16 +161,15 @@ export class Party {
 			return;
 		}
 		if (p.type === "join") {
+			if (this.players.some((o) => o.id === id)) return;
 			if (this.game || this.players.length >= 4) {
 				if (this.owner && !this.quick) this.send({ type: "full" }, id);
 				return;
 			}
 			if (!this.quick && !this.owner) return;
-			if (!this.players.some((o) => o.id === id)) {
-				this.players.push({ id, name: String(p.name).slice(0, 12) });
-				if (!this.quick) this.voice?.share(id);
-				this.pool.set(id, p.stamp);
-			}
+			this.players.push({ id, name: String(p.name).slice(0, 12) });
+			if (!this.quick) this.voice?.share(id);
+			this.pool.set(id, p.stamp);
 			if (this.quick) {
 				this.players.sort(
 					(a, b) =>

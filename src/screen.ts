@@ -1,18 +1,9 @@
+import { scoreboard, fetchBoard } from "./platform";
+import type { Replay } from "./replay";
 import type { Match, Action } from "./match";
 import { settings, results, resultArt } from "./dialogs";
 import { prefs } from "./audio";
-import {
-	main,
-	menu,
-	top,
-	btn,
-	tr,
-	panel,
-	mapPanel,
-	help,
-	back,
-	tool,
-} from "./menu";
+import { main, menu, top, btn, tr, panel, mapPanel, help, tool } from "./menu";
 import { multiplayer, type Party } from "./party";
 import { sketch } from "./controls";
 export function screen(
@@ -24,18 +15,20 @@ export function screen(
 	diff: number,
 	eraser: boolean,
 	act: (a: Action) => void,
+	replay: Replay,
 ) {
 	const dialog = next;
 	const r = m?.riders[seat];
 	let html = top(prefs.mute);
 	if (!m) html += menu(map, diff);
-	else if (m.phase === "result") html += results(m);
+	else if (m.phase === "result") html += results(m, replay.url);
 	else {
 		html +=
 			'<div class="row tools">' +
 			btn("draw", tr("draw"), "pencil-simple", eraser ? "" : "yellow") +
 			btn("erase", tr("erase"), "eraser", eraser ? "yellow" : "") +
 			"</div>";
+		html += replay.control();
 		if (r?.down && !dialog)
 			html +=
 				'<section class="box crash"><h2>' +
@@ -62,13 +55,15 @@ export function screen(
 				"</div>",
 		);
 	if (next === "party") html += multiplayer();
-	if (next === "board") html += panel(tr(next), back());
+	if (next === "board" || next === "online")
+		html += scoreboard(next === "online");
 	if (next === "lobby" && party) html += party.lobby();
 	if (next === "voice" && party?.voice) html += party.mic();
 	if (m && party && !dialog)
 		html +=
 			'<div class="mic">' + tool("voice", tr("voice"), "microphone") + "</div>";
 	main.innerHTML = html;
+	if (next === "board" || next === "online") void fetchBoard(next === "online");
 	if (m?.phase === "result") resultArt(m, seat);
 	if (next === "sketch" && r) sketch(seat, r.art, act);
 }

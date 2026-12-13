@@ -93,7 +93,10 @@ export class Match {
 	}
 	order() {
 		return [...this.riders].sort(
-			(a, b) => b.best - a.best || a.at - b.at || a.id - b.id,
+			(a, b) =>
+				Math.round(b.best * 10) - Math.round(a.best * 10) ||
+				a.at - b.at ||
+				a.id - b.id,
 		);
 	}
 	extend() {
@@ -297,8 +300,8 @@ export class Match {
 				angle: wrap(b.frame.getAngle()),
 			});
 			if (x > r.best) {
+				if (Math.round(x * 10) > Math.round(r.best * 10)) r.at = this.tick;
 				r.best = x;
-				r.at = this.tick;
 			}
 			const floor = b.floor;
 			if (floor.every((o) => o !== undefined) && Math.abs(r.angle) < 0.54) {

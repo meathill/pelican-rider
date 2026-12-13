@@ -1,0 +1,118 @@
+/* Phosphor Bold，保留游戏用到的图标映射。 */
+@font-face {
+	font-family: Phosphor;
+	src: url("../node_modules/@phosphor-icons/web/src/bold/Phosphor-Bold.woff2")
+		format("woff2");
+	font-display: block;
+}
+.ph-bold {
+	font-family: Phosphor;
+	font-style: normal;
+	font-weight: 400;
+	line-height: 1;
+}
+.ph-arrow-left::before {
+	content: "\e058";
+}
+.ph-arrow-right::before {
+	content: "\e06c";
+}
+.ph-arrows-clockwise::before {
+	content: "\e094";
+}
+.ph-check::before {
+	content: "\e182";
+}
+.ph-code::before {
+	content: "\e1bc";
+}
+.ph-copy::before {
+	content: "\e1ca";
+}
+.ph-download::before {
+	content: "\e20a";
+}
+.ph-download-simple::before {
+	content: "\e20c";
+}
+.ph-eraser::before {
+	content: "\e21e";
+}
+.ph-flag::before {
+	content: "\e244";
+}
+.ph-gauge::before {
+	content: "\e628";
+}
+.ph-gear-six::before {
+	content: "\e272";
+}
+.ph-house::before {
+	content: "\e2c2";
+}
+.ph-lightning::before {
+	content: "\e2de";
+}
+.ph-link::before {
+	content: "\e2e2";
+}
+.ph-map-trifold::before {
+	content: "\e31a";
+}
+.ph-microphone::before {
+	content: "\e326";
+}
+.ph-microphone-slash::before {
+	content: "\e328";
+}
+.ph-note::before {
+	content: "\e348";
+}
+.ph-pencil-simple::before {
+	content: "\e3b4";
+}
+.ph-play::before {
+	content: "\e3d0";
+}
+.ph-power::before {
+	content: "\e3da";
+}
+.ph-question::before {
+	content: "\e3e8";
+}
+.ph-ranking::before {
+	content: "\ed62";
+}
+.ph-record::before {
+	content: "\e3ee";
+}
+.ph-sign-in::before {
+	content: "\e428";
+}
+.ph-speaker-high::before {
+	content: "\e44a";
+}
+.ph-speaker-slash::before {
+	content: "\e45a";
+}
+.ph-square::before {
+	content: "\e45e";
+}
+.ph-stop-circle::before {
+	content: "\e46e";
+}
+.ph-swap::before {
+	content: "\e83c";
+}
+.ph-translate::before {
+	content: "\e4a2";
+}
+.ph-triangle::before {
+	content: "\e4b0";
+}
+.ph-trophy::before {
+	content: "\e67e";
+}
+.ph-users-three::before {
+	content: "\e68e";
+}

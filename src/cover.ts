@@ -1,14 +1,4 @@
-import {
-	bird,
-	ink,
-	white,
-	colors,
-	gold,
-	paint,
-	poly,
-	oval,
-	type Pen,
-} from "./bird";
+import { bird, ink, white, colors, paint, poly, oval, type Pen } from "./bird";
 import { cloud, label, plane, star } from "./paper";
 import { Track, type Point } from "./track";
 import { Bike } from "./bike";
@@ -74,7 +64,7 @@ export class Cover {
 			[11, 0],
 			[14, 2],
 		]);
-		this.bikes = [0, 1, 2, 3].map(
+		this.bikes = [1, 2, 3].map(
 			(i) => new Bike(this.track, [1 - i * 0.8, 1 + i * 1.5]),
 		);
 	}
@@ -218,7 +208,7 @@ export class Cover {
 				c.translate(700 + p.x * 63, 715 - p.y * 63);
 				c.rotate(-b.frame.getAngle());
 				c.scale(0.85, 0.85);
-				bird(c, i, t, -b.wheels[0].getAngle(), [], 0.2, b.hit ? 0.8 : 0);
+				bird(c, i + 1, t, -b.wheels[0].getAngle(), [], 0.2, b.hit ? 0.8 : 0);
 				c.restore();
 			});
 			c.restore();
@@ -248,7 +238,7 @@ export class Cover {
 		star(c, 1212, 454, 12);
 		c.restore();
 		c.save();
-		c.translate(976, 804);
+		c.translate(1015, 804);
 		c.rotate(0.04);
 		label(c, zh ? "试试画条路！" : "Draw a track!", 0, 0, 26);
 		paint(c, "M98 -4Q135 -26 126 -86L119 -69M126 -86L140 -65", "", 3);

@@ -1,3 +1,4 @@
+import { storage } from "./storage";
 import type { Effect } from "./match";
 export const prefs = {
 	volume: 0.65,
@@ -7,12 +8,12 @@ export const prefs = {
 	mute: false,
 	auto: false,
 	include: false,
-	...(JSON.parse(localStorage.getItem("options") || "{}") as Partial<
+	...(JSON.parse(storage.getItem("options") || "{}") as Partial<
 		Record<"volume" | "music" | "sound" | "voice", number>
 	>),
 };
 export function save() {
-	localStorage.setItem("options", JSON.stringify(prefs));
+	storage.setItem("options", JSON.stringify(prefs));
 }
 export class Sound {
 	ctx?: AudioContext;

@@ -1,14 +1,15 @@
+import { storage } from "./storage";
 import { names, text, type Key } from "./locale";
 import { maps } from "./maps";
 export const main = document.querySelector("main")!;
-export let zh = (localStorage.getItem("lang") ?? navigator.language).startsWith(
+export let zh = (storage.getItem("lang") ?? navigator.language).startsWith(
 	"zh",
 );
 export const tr = (key: Key) => text(key, zh);
 export const choose = (en: string, cn: string) => (zh ? cn : en);
 export function language() {
 	zh = !zh;
-	localStorage.setItem("lang", zh ? "zh" : "en");
+	storage.setItem("lang", zh ? "zh" : "en");
 }
 export const icon = (name: string) =>
 	'<i aria-hidden="true" class="ph-bold ph-' + name + '"></i>';
@@ -113,13 +114,10 @@ export function mapPanel(map: number, diff: number) {
 			map,
 		) +
 			options(
-				"normal",
+				"difficulty",
 				"diff",
 				[tr("easy"), tr("normal"), tr("hard")],
 				diff,
-			).replace(
-				">" + tr("normal") + "<select",
-				">" + choose("Difficulty", "难度") + "<select",
 			) +
 			btn("back", tr("done"), "check", "yellow"),
 	);

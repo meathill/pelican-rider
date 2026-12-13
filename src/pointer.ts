@@ -16,6 +16,7 @@ export function pointer(
 	getEraser: () => boolean,
 	getScale: () => number,
 ) {
+	let preview: { points: Point[]; until: number }[] = [];
 	let stroke: Point[] = [],
 		cursor: Point = [0, 0],
 		down: Point | undefined,
@@ -86,8 +87,11 @@ export function pointer(
 	};
 	function flush() {
 		if (stroke.length < 2) return;
-		if (getGame()) act({ type: "draw", points: stroke });
-		else cover.track.draw(0, stroke);
+		if (getGame()) {
+			if (getSeat() !== 0)
+				preview.push({ points: stroke, until: performance.now() + 130 });
+			act({ type: "draw", points: stroke });
+		} else cover.track.draw(0, stroke);
 		stroke = [stroke.at(-1)!];
 	}
 	function stop() {
@@ -116,6 +120,14 @@ export function pointer(
 					getView().scale * 0.5,
 					"#ffffff88",
 					2,
+				);
+			preview = preview.filter((a) => a.until > performance.now());
+			for (const a of preview)
+				poly(
+					c,
+					a.points.map(([x, y]) => [getView().sx(x), getView().sy(y)]),
+					colors[getSeat()] + "90",
+					4,
 				);
 			if (stroke.length)
 				poly(

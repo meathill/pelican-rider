@@ -1,4 +1,5 @@
 const words = {
+	difficulty: ["Difficulty", "难度"],
 	solo: ["Play Solo", "单人开赛"],
 	party: ["Multiplayer", "多人联机"],
 	help: ["How to play", "玩法说明"],

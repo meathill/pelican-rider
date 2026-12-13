@@ -1,18 +1,23 @@
+import { storage } from "./storage";
+import { init, player, submit, inviteLink } from "./platform";
+import { Replay } from "./replay";
+
 import { screen } from "./screen";
 import { pointer } from "./pointer";
 import { Party } from "./party";
-let party: Party | undefined;
 
 import "./style.css";
-import { Match, type Action, type Effect } from "./match";
+import { Match, type Action } from "./match";
 import { View } from "./view";
 import { Cover } from "./cover";
-import { paper, sheet } from "./paper";
-import { colors, bird } from "./bird";
+import { paper, sheet, setIcon } from "./paper";
+import { colors } from "./bird";
 
 import { Sound, prefs } from "./audio";
 import { main, tr, choose, zh, language } from "./menu";
 
+const replay = new Replay();
+let party: Party | undefined;
 const canvas = document.querySelector("canvas")!,
 	c = canvas.getContext("2d")!;
 const cover = new Cover(),
@@ -31,16 +36,7 @@ let last = 0,
 	dpr = 1;
 let notice = 0;
 const keys = new Set<string>();
-const favicon = document.createElement("canvas");
-favicon.width = favicon.height = 64;
-const fc = favicon.getContext("2d")!;
-fc.translate(15, 80);
-fc.scale(0.5, 0.5);
-bird(fc, 0, 1, 1, [], 0, 0, true);
-const link = document.createElement("link");
-link.rel = "icon";
-link.href = favicon.toDataURL();
-document.head.append(link);
+setIcon();
 function resize() {
 	scale = Math.min(innerWidth / 1440, innerHeight / 880);
 	dpr = Math.min(devicePixelRatio, 2);
@@ -66,6 +62,8 @@ function act(a: Action) {
 }
 function play(game: Match) {
 	m = game;
+	replay.clear();
+	if (prefs.auto) record();
 	view = new View();
 	eraser = false;
 	keys.clear();
@@ -84,7 +82,17 @@ function start() {
 		),
 	);
 }
+function record() {
+	try {
+		replay.toggle(canvas, sound, () => {
+			if (m?.phase === "result") ui();
+		});
+	} catch {
+		notify(choose("Recording unavailable", "录像不可用"));
+	}
+}
 function exit() {
+	replay.clear();
 	party?.close();
 	party = undefined;
 	m = undefined;
@@ -100,7 +108,7 @@ function ui(next = dialog) {
 		keys.clear();
 		act({ type: "ride", lean: 0, hop: false });
 	}
-	screen(next, m, seat, party, map, diff, eraser, act);
+	screen(next, m, seat, party, map, diff, eraser, act, replay);
 }
 main.oninput = (e) => {
 	const el = e.target as HTMLInputElement;
@@ -123,7 +131,9 @@ main.oninput = (e) => {
 window.addEventListener("pointerdown", () => sound.init());
 function connect(mode: string, invite?: string) {
 	const name =
-		document.querySelector<HTMLInputElement>("#name")?.value || "Pelican";
+		player() ||
+		document.querySelector<HTMLInputElement>("#name")?.value ||
+		"Pelican";
 	const code =
 		invite ??
 		document
@@ -135,7 +145,7 @@ function connect(mode: string, invite?: string) {
 		notify(tr("code"));
 		return;
 	}
-	localStorage.setItem("name", name);
+	storage.setItem("name", name);
 	const room: Party = (party = new Party({
 		play(game, id) {
 			seat = id;
@@ -167,6 +177,12 @@ main.onclick = async (e) => {
 		return;
 	}
 	switch (key) {
+		case "rec":
+			record();
+			break;
+		case "download":
+			replay.download();
+			return;
 		case "create":
 		case "match":
 		case "join":
@@ -176,13 +192,15 @@ main.onclick = async (e) => {
 			party?.begin();
 			return;
 		case "copy":
+			if (party && (!navigator.clipboard || location.protocol === "file:")) {
+				notify(party.code);
+				return;
+			}
 			if (party)
-				await navigator.clipboard
-					.writeText(location.href.split("?")[0] + "?join=" + party.code)
-					.then(
-						() => notify(choose("Copied!", "已复制")),
-						() => notify(party!.code),
-					);
+				await navigator.clipboard.writeText(inviteLink(party.code)).then(
+					() => notify(choose("Copied!", "已复制")),
+					() => notify(party!.code),
+				);
 			return;
 		case "mic":
 			if (voice) {
@@ -262,6 +280,12 @@ window.onkeydown = (e) => {
 	if (!m || dialog || m.phase === "result") return;
 	if (e.code === "Space") e.preventDefault();
 	if (e.repeat) return;
+	if (e.code === "F9") {
+		e.preventDefault();
+		record();
+		ui();
+		return;
+	}
 	if (e.code === "KeyE") {
 		eraser = !eraser;
 		ui();
@@ -301,6 +325,7 @@ function frame(t: number) {
 	const running = !!party || (!mutedByHost && (!dialog || dialog === "sketch"));
 	const phase = m?.phase,
 		wasDown = !!m?.riders[seat].down;
+	replay.update(t - last, notify);
 	carry = Math.min(carry + t - last, 50);
 	last = t;
 	while (carry >= 1000 / 60) {
@@ -315,8 +340,13 @@ function frame(t: number) {
 	}
 	if (m && (phase !== m.phase || !!m.riders[seat].down !== wasDown)) {
 		input.stop();
+		if (m.phase === "result") {
+			if (replay.active) record();
+			void submit(!!party, m.riders[seat].best, notify);
+		}
 		ui("");
 	}
+	view.freeze = !running;
 	input.update();
 	if (running) sound.play(!!m && m.time < 15, m?.riders[seat].vx ?? 0);
 	c.resetTransform();
@@ -352,4 +382,16 @@ function frame(t: number) {
 ui();
 const invite = new URLSearchParams(location.search).get("join");
 if (invite) connect("join", invite);
+void init(
+	(p) => {
+		mutedByHost = p;
+	},
+	(p) => {
+		sound.hostMute = p;
+		sound.update();
+	},
+	(code) => {
+		if (!party && !m) connect("join", code);
+	},
+);
 requestAnimationFrame(frame);

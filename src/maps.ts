@@ -12,7 +12,12 @@ export function terrain(track: Track, map: number, n: number) {
 	function road(...points: Point[]) {
 		track.draw(
 			-1,
-			points.map(([a, b]) => [a + x, b]),
+			points.map(([a, b]) => {
+				if (!n || a === 0 || a === 120 || (map === 3 && a <= 54))
+					return [a + x, b];
+				const wave = Math.sin(n * 2.71 + a * 0.08);
+				return [a + x + wave * 1.3, b + 0.9 * Math.sin(n * 1.5 + a * 0.095)];
+			}),
 		);
 	}
 	if (!n) road([-11, 9], [-11, 0], [0, 0]);

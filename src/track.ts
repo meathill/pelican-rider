@@ -178,7 +178,14 @@ export class Track {
 				}
 				this.change({ id: ++this.serial, owner, points: path });
 			};
-			for (const p of piece.slice(1)) {
+			const split: Point[] = [];
+			for (let i = 1; i < piece.length; i++) {
+				const a = piece[i - 1],
+					b = piece[i],
+					n = Math.ceil(distance(a, b) / 60);
+				for (let j = 1; j <= n; j++) split.push(mix(a, b, j / n));
+			}
+			for (const p of split) {
 				const a = path.at(-1)!,
 					d = distance(a, p);
 				if (d < 0.01) continue;
@@ -214,7 +221,11 @@ export class Track {
 				0.5,
 				free ? Infinity : budget - spent,
 			);
-			if (!free && spent >= budget && cut(points, a, b, 0.5, 1).cost)
+			if (
+				!free &&
+				spent + cost >= budget - 1e-6 &&
+				cut(points, a, b, 0.5, Infinity).cost > cost + 1e-6
+			)
 				this.blocked = true;
 			if (!cost) continue;
 			this.change(id);
