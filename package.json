@@ -1,0 +1,29 @@
+{
+	"name": "pelican-rider",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "vite",
+		"build": "vite build",
+		"test": "vitest run",
+		"typecheck": "tsc --noEmit",
+		"format": "biome format --write src tests index.html package.json tsconfig.json vite.config.ts",
+		"check": "biome format src tests index.html package.json tsconfig.json vite.config.ts"
+	},
+	"dependencies": {
+		"@fontsource/kalam": "^5.3.1",
+		"@fontsource/lilita-one": "^5.3.1",
+		"@opengamehq/sdk": "^0.5.1",
+		"@phosphor-icons/web": "^2.1.2",
+		"planck": "^1.5.1",
+		"trystero": "^0.27.0"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^2.6.11",
+		"@opengamehq/cli": "^0.13.19",
+		"playwright": "^1.66.0",
+		"typescript": "^7.0.2",
+		"vite": "^8.4.2",
+		"vitest": "^5.1.2"
+	}
+}
