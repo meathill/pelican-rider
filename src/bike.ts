@@ -4,7 +4,7 @@ export const wrap = (v: number) => Math.atan2(Math.sin(v), Math.cos(v));
 const material = {
 	density: 1,
 	filterCategoryBits: 2,
-	filterMaskBits: 1,
+	filterMaskBits: 5,
 	friction: 1.2,
 };
 function contact(body: Body, sensor = false) {

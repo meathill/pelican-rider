@@ -137,6 +137,7 @@ export class Track {
 				const body = this.world.createBody();
 				body.createFixture(Chain(points.map(([x, y]) => Vec2(x, y))), {
 					friction: 1,
+					filterCategoryBits: owner === -2 ? 4 : owner === -3 ? 8 : 1,
 					userData: owner,
 				});
 				this.bodies.set(id, body);
