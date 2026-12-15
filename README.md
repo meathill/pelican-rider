@@ -2,6 +2,8 @@
 
 四只鹈鹕，一张草稿纸，两分钟友尽。
 
+**[在线试玩 Pelican Rider](https://meathill.github.io/pelican-rider/)**（桌面浏览器，键盘和鼠标）
+
 在桌面浏览器里边骑边画。你搭的桥对手也能用，你拆的桥可能正是自己要走的路。两分钟内到过最远处的鹈鹕获胜，相同成绩按先到者优先。
 
 ## 开始玩
@@ -28,6 +30,8 @@ pnpm run portable
 ```
 
 标准构建输出到 `dist/`，使用相对路径。预览默认使用 5195 端口。`portable` 另外生成可双击的单文件。第三方许可见 [third-party.txt](public/third-party.txt)。
+
+推送到 `main` 后，[GitHub Actions](https://github.com/meathill/pelican-rider/actions/workflows/pages.yml) 会检查格式和类型、运行测试、构建并将 `dist/` 发布到 GitHub Pages。也可从工作流页面手动触发。
 
 联机使用公共 Nostr 信令与 WebRTC。快速匹配等待 6 秒，空座由 AI 补齐。房主模拟比赛，其他玩家掉线由 AI 接管，房主离开会结束本局。公共中继可用性和双方网络环境会影响连接，未配置专用 TURN。
 
