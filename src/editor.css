@@ -1,0 +1,92 @@
+.editor[open] {
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr) auto;
+	gap: 0;
+	width: 100vw;
+	height: 100dvh;
+	max-width: none;
+	max-height: none;
+	border: 0;
+	color: var(--ink);
+	background: var(--paper);
+	padding: 0;
+}
+.editor header,
+.editor footer {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 12px;
+	padding: 13px 18px;
+	background: #f8f2de;
+	border-bottom: 3px solid;
+	font-size: clamp(15px, 1.4vw, 21px);
+}
+.editor footer {
+	border: 0;
+	border-top: 3px solid;
+}
+.editor output {
+	margin-left: auto;
+	font-size: 16px;
+}
+.editor button,
+.editor input,
+.editor select {
+	padding: 5px 11px;
+	gap: 6px;
+	min-width: 0;
+}
+.editor button {
+	box-shadow: 2px 3px var(--ink);
+	border-width: 2px;
+}
+.editor input,
+.editor select {
+	width: clamp(110px, 14vw, 210px);
+}
+.editor [data-id="trial"] {
+	margin-left: auto;
+}
+.editor [aria-pressed="true"] {
+	background: var(--gold);
+}
+#draft {
+	width: 100%;
+	height: 100%;
+	min-height: 0;
+	min-width: 0;
+}
+.trial {
+	position: absolute;
+	top: 105px;
+	right: 55px;
+	white-space: nowrap;
+}
+.play .row button {
+	max-width: 235px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.tiles small {
+	font-size: 15px;
+}
+.editor-prompt {
+	background: var(--paper);
+	color: var(--ink);
+	border: 3px solid;
+	border-radius: 14px 11px;
+	box-shadow: 6px 6px var(--ink);
+	padding: 28px;
+}
+.editor-prompt form {
+	display: grid;
+	gap: 18px;
+	text-align: center;
+}
+.editor-prompt input {
+	width: 320px;
+}
+.editor-prompt::backdrop {
+	background: #19253966;
+}

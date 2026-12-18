@@ -1,3 +1,5 @@
+import { lobby, mic } from "./lobby";
+import type { MapChoice } from "./course";
 import { artPanel } from "./controls";
 import { colors } from "./bird";
 import { escapeText } from "./dialogs";
@@ -14,7 +16,7 @@ export function screen(
 	m: Match | undefined,
 	seat: number,
 	party: Party | undefined,
-	map: number,
+	map: MapChoice,
 	diff: number,
 	eraser: boolean,
 	act: (a: Action) => void,
@@ -37,7 +39,14 @@ export function screen(
 			) +
 			btn("erase", "E · " + tr("erase"), "eraser", eraser ? "yellow" : "") +
 			"</div>";
-		html += replay.control();
+		if (m.riders.length === 1)
+			html += btn(
+				"home",
+				choose("Test ride · Back to editor", "试骑中 · 返回编辑"),
+				"arrow-left",
+				"yellow trial",
+			);
+		else html += replay.control();
 		html +=
 			'<div class="row follow"><span>' +
 			choose("Follow", "追踪") +
@@ -77,8 +86,8 @@ export function screen(
 	if (next === "party") html += multiplayer();
 	if (next === "board" || next === "online")
 		html += scoreboard(next === "online");
-	if (next === "lobby" && party) html += party.lobby();
-	if (next === "voice" && party?.voice) html += party.mic();
+	if (next === "lobby" && party) html += lobby(party);
+	if (next === "voice" && party?.voice) html += mic(party);
 	if (m && party && !dialog)
 		html +=
 			'<div class="mic">' + tool("voice", tr("voice"), "microphone") + "</div>";

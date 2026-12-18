@@ -1,3 +1,4 @@
+import { personalBest } from "./course";
 import { prefs } from "./audio";
 import { tr, choose, btn, panel } from "./menu";
 import { colors, bird } from "./bird";
@@ -47,7 +48,13 @@ export function results(game: Match, url: string) {
 		tr("result"),
 		'<canvas width="640" height="200" id="podium"></canvas><div id="ranking"></div><p id="award"></p><div class="row">' +
 			btn("again", tr("again"), "arrows-clockwise", "yellow") +
-			btn("board", tr("board"), "trophy") +
+			(game.course
+				? "<span>" +
+					tr("local") +
+					" " +
+					personalBest(game.course).toFixed(1) +
+					" m</span>"
+				: btn("board", tr("board"), "trophy")) +
 			btn("home", tr("home"), "house") +
 			"</div>" +
 			(url ? btn("download", tr("download"), "download-simple") : ""),
@@ -93,7 +100,7 @@ export function resultArt(game: Match, seat: number) {
 			score(r).toFixed(1) +
 			" m · " +
 			r.best.toFixed(1) +
-			" m · −" +
+			(r.spent >= 0.05 ? " m · −" : " m · ") +
 			r.spent.toFixed(1) +
 			" m · " +
 			r.falls +

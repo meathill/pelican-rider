@@ -1,9 +1,12 @@
+import { parseCourse, courseKey, type MapChoice } from "./course";
 import { storage } from "./storage";
 import type { Room } from "trystero";
 import { Voice } from "./voice";
 import type { Sound } from "./audio";
-import { Match, type Action } from "./match";
+import { Match, type Action, type Rider } from "./match";
 import {
+	packRiders,
+	restoreState,
 	type Packet,
 	type Player,
 	type State,
@@ -11,7 +14,7 @@ import {
 	blend,
 	code,
 } from "./protocol";
-import { back, btn, tr, panel, tool, mapName } from "./menu";
+import { back, btn, tr, panel } from "./menu";
 import { escapeText } from "./dialogs";
 import type { Key } from "./locale";
 export function multiplayer() {
@@ -52,9 +55,18 @@ export class Party {
 	quick = false;
 	stamp = Date.now();
 	timer = 0;
-	map = 5;
+	map: MapChoice = 5;
+	confirmed = new Map<string, string>();
+	get ready() {
+		if (typeof this.map === "number") return true;
+		const key = courseKey(this.map);
+		return this.players.every(
+			(p) => !p.id || p.id === this.me || this.confirmed.get(p.id) === key,
+		);
+	}
 	left = 6;
 	queue: State[] = [];
+	lastArt: Rider["art"][] = [];
 	events: State["events"] = [];
 	send: (p: Packet, target?: string) => void = () => {};
 	hooks: Hooks;
@@ -148,6 +160,7 @@ export class Party {
 			this.game.riders[i].name += " · AI";
 		} else {
 			this.players.splice(i, 1);
+			this.confirmed.delete(id);
 			if (this.owner) this.sync();
 			this.hooks.update();
 		}
@@ -187,6 +200,15 @@ export class Party {
 		}
 		if (this.owner) {
 			const i = this.players.findIndex((o) => o.id === id);
+			if (
+				p.type === "ready" &&
+				i > 0 &&
+				typeof this.map !== "number" &&
+				p.key === courseKey(this.map)
+			) {
+				this.confirmed.set(id, p.key);
+				this.hooks.update();
+			}
 			if (p.type === "action" && i > 0 && accept(p.a)) this.game?.act(i, p.a);
 			return;
 		}
@@ -199,34 +221,55 @@ export class Party {
 			)
 				return;
 			if (
-				!Number.isInteger(p.map) ||
-				p.map < 0 ||
-				p.map > (p.type === "start" ? 4 : 5) ||
 				p.players.some(
 					(o) => typeof o.name !== "string" || typeof o.id !== "string",
 				)
 			)
 				return;
+			let choice: MapChoice;
+			if (typeof p.map === "number") {
+				if (
+					!Number.isInteger(p.map) ||
+					p.map < 0 ||
+					p.map > (p.type === "start" ? 4 : 5)
+				)
+					return;
+				choice = p.map;
+			} else if (p.type === "seats") {
+				choice = parseCourse(JSON.stringify(p.map));
+				this.send({ type: "ready", key: courseKey(choice) }, id);
+			} else {
+				if (typeof this.map === "number" || p.map !== courseKey(this.map))
+					return;
+				choice = this.map;
+			}
 			this.host = id;
 			const previous = this.players;
 			this.players = p.players;
 			for (const o of this.players)
 				if (!previous.some((p) => p.id === o.id)) this.voice?.share(o.id);
-			this.map = p.map;
-			if (p.type === "start") this.load(p.map);
+			this.map = choice;
+			if (p.type === "start") this.load(choice);
 			else this.hooks.update();
 		} else if (p.type === "state" && this.game && id === this.host) {
-			this.queue.push(p);
+			this.queue.push(
+				restoreState(p, this.queue.at(-1)?.riders ?? this.game.riders),
+			);
 		}
 	}
 	begin() {
-		if (!this.owner) return;
+		if (!this.owner || !this.ready) return;
 		const map = this.map === 5 ? Math.floor(Math.random() * 5) : this.map;
-		this.send({ type: "start", map, players: this.players });
+		this.send({
+			type: "start",
+			map: typeof map === "number" ? map : courseKey(map),
+			players: this.players,
+		});
 		this.load(map);
 	}
-	load(map: number) {
+	load(map: MapChoice) {
 		this.queue = [];
+		this.lastArt = [];
 		this.events = [];
 		const game = (this.game = new Match(map));
 		for (const [i, p] of this.players.entries()) {
@@ -259,7 +302,7 @@ export class Party {
 				this.send({
 					type: "state",
 					tick: g.tick,
-					riders: g.riders,
+					riders: packRiders(g.riders, this.lastArt),
 					changes: g.track.changes.splice(0),
 					events: this.events.splice(0),
 				});
@@ -291,70 +334,6 @@ export class Party {
 	act(a: Action) {
 		if (this.owner) this.game?.act(0, a);
 		else if (this.host) this.send({ type: "action", a }, this.host);
-	}
-	lobby() {
-		const title = this.quick
-			? tr("match") + " · " + this.left
-			: tr("code") + " " + this.code;
-		const people = Array.from(
-			{ length: 4 },
-			(_, i) =>
-				'<div class="between"><b>#' +
-				(i + 1) +
-				"</b>" +
-				escapeText(
-					this.players[i]?.name ??
-						["…", "Pete · AI", "Billie · AI", "Salty · AI"][i],
-				) +
-				"</div>",
-		).join("");
-		return panel(
-			title,
-			people +
-				(this.quick
-					? ""
-					: btn("copy", tr("copy"), "link") +
-						(this.owner
-							? btn("maps", mapName(this.map), "map-trifold") +
-								btn("begin", tr("start"), "play", "yellow")
-							: "<p>" + mapName(this.map) + " · " + tr("waiting") + "</p>")) +
-				'<div class="row">' +
-				btn("home", tr("back"), "arrow-left") +
-				(this.quick || !this.voice
-					? ""
-					: btn("voice", tr("voice"), "microphone")) +
-				"</div>",
-		);
-	}
-	mic() {
-		const v = this.voice!;
-		return panel(
-			tr("voice"),
-			btn(
-				"mic",
-				v.stream ? tr("mute") : tr("voice"),
-				v.stream ? "microphone-slash" : "microphone",
-				"yellow",
-			) +
-				(v.stream
-					? btn("mode", v.open ? tr("open") : tr("talk"), "swap")
-					: "") +
-				this.players
-					.map((p, i) =>
-						p.id && p.id !== this.me
-							? '<div class="between">' +
-								escapeText(p.name) +
-								tool(
-									"silent" + i,
-									tr("mute"),
-									v.muted.has(p.id) ? "speaker-slash" : "speaker-high",
-								) +
-								"</div>"
-							: "",
-					)
-					.join("") +
-				back(),
-		);
 	}
 	close() {
 		clearInterval(this.timer);

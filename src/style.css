@@ -159,8 +159,12 @@ button i {
 .bottom {
 	position: absolute;
 	bottom: 40px;
-	left: 130px;
-	gap: 35px;
+	left: 85px;
+	gap: 16px;
+}
+.bottom .plain {
+	font-size: 20px;
+	gap: 6px;
 }
 .shade {
 	position: absolute;

@@ -1,3 +1,4 @@
+import type { MapChoice } from "./course";
 import { isDoodle } from "./doodle";
 import type { Action, Effect, Rider } from "./match";
 import type { Point, Line } from "./track";
@@ -11,11 +12,32 @@ export type State = {
 	changes: (Line | number)[];
 	events: [number, Effect][];
 };
+// 涂鸦只在变化时随可靠有序的状态包发送，避免每秒重复发送 25 份完整笔画。
+type WireState = Omit<State, "riders"> & {
+	riders: (Omit<Rider, "art"> & { art?: Rider["art"] })[];
+};
+export function packRiders(riders: Rider[], last: Rider["art"][]) {
+	return riders.map((r) => {
+		if (last[r.id] === r.art) return { ...r, art: undefined };
+		last[r.id] = r.art;
+		return r;
+	});
+}
+export function restoreState(packet: WireState, previous: Rider[]): State {
+	return {
+		...packet,
+		riders: packet.riders.map((r, i) => ({
+			...r,
+			art: r.art ?? previous[i].art,
+		})),
+	};
+}
 export type Packet =
-	| State
+	| WireState
 	| { type: "join"; name: string; stamp: number }
-	| { type: "seats"; players: Player[]; map: number }
-	| { type: "start"; map: number; players: Player[] }
+	| { type: "seats"; players: Player[]; map: MapChoice }
+	| { type: "ready"; key: string }
+	| { type: "start"; map: number | string; players: Player[] }
 	| { type: "action"; a: Action }
 	| { type: "full" }
 	| { type: "leave" };

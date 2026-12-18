@@ -1,3 +1,4 @@
+import { routeSignals } from "./test-relay.ts";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({
@@ -23,6 +24,7 @@ try {
 					},
 				});
 			});
+			await routeSignals(page);
 			page.on("pageerror", (e) => errors.push(e.message));
 			await page.goto("http://localhost:5195/");
 			await page.locator("[data-id=party]").click();

@@ -1,3 +1,4 @@
+import { type MapChoice, courses, personalBest } from "./course";
 import { choose, mapName, options, tr, icon } from "./menu";
 import { terrain } from "./maps";
 import { Track, type Point } from "./track";
@@ -42,14 +43,20 @@ export function preview(
 	}
 }
 export function pickMap(
-	current: number,
+	current: MapChoice,
 	difficulty: number | undefined,
-	select: (map: number, diff: number) => void,
+	select: (map: MapChoice, diff: number) => void,
 ) {
 	const popup = document.createElement("dialog");
 	popup.className = "picker";
 	popup.setAttribute("aria-labelledby", "picker-title");
-	let map = current;
+	const choices: MapChoice[] = [0, 1, 2, 3, 4, 5, ...courses()];
+	let map = choices.findIndex((c) =>
+		typeof c === "number"
+			? c === current
+			: typeof current !== "number" && c.name === current.name,
+	);
+	if (map < 0) map = 0;
 	popup.innerHTML =
 		'<h2 id="picker-title">' +
 		choose("Choose a track", "选择地图") +
@@ -73,13 +80,15 @@ export function pickMap(
 		for (const b of grid.querySelectorAll("button"))
 			b.setAttribute("aria-pressed", String(Number(b.dataset.map) === map));
 	}
-	for (let i = 0; i < 6; i++) {
+	for (let i = 0; i < choices.length; i++) {
 		const button = document.createElement("button");
 		button.dataset.map = String(i);
 		const image = document.createElement("canvas");
 		image.width = 528;
 		image.height = 176;
-		if (i === 5) {
+		const choice = choices[i];
+		if (typeof choice !== "number") preview(image, choice.lines, "#1eae8a");
+		else if (i === 5) {
 			const c = image.getContext("2d")!;
 			c.fillStyle = ink;
 			c.font = "104px sans-serif";
@@ -94,7 +103,23 @@ export function pickMap(
 				[...colors, "#b783eb"][i],
 			);
 		}
-		button.append(image, document.createTextNode(mapName(i)));
+		button.append(
+			image,
+			document.createTextNode(
+				typeof choice === "number" ? mapName(i) : choice.name,
+			),
+		);
+		if (typeof choice !== "number") {
+			const badge = document.createElement("small");
+			badge.textContent =
+				choose("Local", "本地") +
+				" · " +
+				tr("local") +
+				" " +
+				personalBest(choice).toFixed(1) +
+				" m";
+			button.append(badge);
+		}
 		button.onclick = () => {
 			map = i;
 			update();
@@ -109,7 +134,7 @@ export function pickMap(
 			popup.querySelector<HTMLSelectElement>("#diff")?.value ?? 1,
 		);
 		popup.close();
-		select(map, diff);
+		select(choices[map], diff);
 	};
 	popup.onclose = () => popup.remove();
 	document.body.append(popup);

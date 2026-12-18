@@ -1,3 +1,4 @@
+import type { MapChoice } from "./course";
 import { storage } from "./storage";
 import { names, text, type Key } from "./locale";
 import { maps } from "./maps";
@@ -49,9 +50,16 @@ export function top(mute: boolean) {
 		"</div>"
 	);
 }
-export const mapName = (map: number) =>
-	map === 5 ? tr("random") : (zh ? names : maps)[map];
-export function menu(map: number, diff: number) {
+export const mapName = (map: MapChoice) =>
+	typeof map !== "number"
+		? map.name
+				.replaceAll("&", "&amp;")
+				.replaceAll("<", "&lt;")
+				.replaceAll(">", "&gt;")
+		: map === 5
+			? tr("random")
+			: (zh ? names : maps)[map];
+export function menu(map: MapChoice, diff: number) {
 	return (
 		'<div class="play">' +
 		btn("solo", tr("solo") + icon("arrow-right"), "play", "yellow") +
@@ -65,6 +73,12 @@ export function menu(map: number, diff: number) {
 			"plain",
 		) +
 		'</div></div><div class="bottom row">' +
+		btn(
+			"editor",
+			choose("Create track", "创作地图"),
+			"pencil-simple",
+			"plain",
+		) +
 		btn("help", tr("help"), "question", "plain") +
 		btn("board", tr("board"), "trophy", "plain") +
 		"</div>"

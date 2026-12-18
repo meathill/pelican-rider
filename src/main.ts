@@ -1,9 +1,11 @@
-import { stage, notify } from "./stage";
+import { editMap } from "./editor";
+import { type MapChoice } from "./course";
+import { stage, notify, renderStage } from "./stage";
 import { pickMap } from "./map-picker";
 import { Sketch } from "./controls";
 import { keyboard } from "./keyboard";
 import { storage } from "./storage";
-import { init, player, submit, inviteLink } from "./platform";
+import { init, player, submitResult, inviteLink } from "./platform";
 import { Replay } from "./replay";
 
 import { screen } from "./screen";
@@ -11,11 +13,9 @@ import { pointer } from "./pointer";
 import { Party } from "./party";
 
 import "./style.css";
-import { Match, score, type Action } from "./match";
+import { Match, type Action } from "./match";
 import { View } from "./view";
 import { Cover } from "./cover";
-import { sheet } from "./paper";
-import { colors } from "./bird";
 
 import { Sound, prefs } from "./audio";
 import { main, tr, choose, zh, language } from "./menu";
@@ -23,13 +23,13 @@ import { main, tr, choose, zh, language } from "./menu";
 let sketch = new Sketch();
 const replay = new Replay();
 let party: Party | undefined;
-const { canvas, c } = stage;
+const { canvas } = stage;
 const cover = new Cover(),
 	sound = new Sound();
 let view = new View(),
 	m: Match | undefined,
 	seat = 0,
-	map = 0,
+	map: MapChoice = 0,
 	diff = 1,
 	dialog = "",
 	eraser = false,
@@ -40,10 +40,11 @@ function act(a: Action) {
 	if (party) party.act(a);
 	else m?.act(seat, a);
 }
+let resumeEditor: (() => void) | undefined;
 function play(game: Match) {
 	m = game;
 	replay.clear();
-	if (prefs.auto) record();
+	if (prefs.auto && !resumeEditor) record();
 	view = new View(seat);
 	sketch = new Sketch();
 	if (sketch.art.length) act({ type: "sketch", art: sketch.art });
@@ -74,6 +75,9 @@ function record() {
 	}
 }
 function exit() {
+	input.stop();
+	const resume = resumeEditor;
+	resumeEditor = undefined;
 	replay.clear();
 	party?.close();
 	party = undefined;
@@ -81,6 +85,7 @@ function exit() {
 	seat = 0;
 	cover.reset();
 	ui("");
+	resume?.();
 }
 function ui(next = dialog) {
 	dialog = next;
@@ -111,6 +116,7 @@ function connect(mode: string, invite?: string) {
 	const name =
 		player() ||
 		document.querySelector<HTMLInputElement>("#name")?.value ||
+		storage.getItem("name") ||
 		"Pelican";
 	const code =
 		invite ??
@@ -160,10 +166,29 @@ main.onclick = async (e) => {
 		return;
 	}
 	switch (key) {
+		case "editor":
+			editMap(
+				map,
+				(course, back) => {
+					resumeEditor = back;
+					const game = new Match(course);
+					game.riders.length = 1;
+					game.riders[0].art = sketch.art;
+					game.tick = 899;
+					game.step();
+					play(game);
+				},
+				(course) => {
+					map = course;
+					ui();
+				},
+			);
+			return;
 		case "maps": {
 			const room = party;
 			pickMap(room?.map ?? map, room ? undefined : diff, (selected, level) => {
 				if (room?.owner) {
+					room.confirmed.clear();
 					room.map = selected;
 					room.sync();
 				} else {
@@ -261,6 +286,7 @@ main.onclick = async (e) => {
 };
 
 function follow(id: number) {
+	if (!m?.riders[id]) return;
 	input.stop();
 	view.follow(id);
 	updateFollow();
@@ -277,7 +303,7 @@ const keys = keyboard(
 	act,
 	(key) => {
 		if (key === "Escape") {
-			if (party && !m && dialog === "lobby") exit();
+			if (resumeEditor || (party && !m && dialog === "lobby")) exit();
 			else ui(dialog ? (party && !m ? "lobby" : "") : "settings");
 		} else if (/^Digit[1-4]$/.test(key)) follow(Number(key.slice(-1)) - 1);
 		else if (key === "F9") {
@@ -322,15 +348,22 @@ function frame(t: number) {
 				if (party) party.step();
 				else m.step();
 				if (!party) m.track.changes.length = 0;
-			} else cover.step();
+			} else if (!document.querySelector("dialog[open]")) cover.step();
 		}
 		carry -= 1000 / 60;
 	}
 	if (m && (phase !== m.phase || !!m.riders[seat].down !== wasDown)) {
 		input.stop();
 		if (m.phase === "result") {
+			if (resumeEditor) {
+				exit();
+				requestAnimationFrame(frame);
+				return;
+			}
 			if (replay.active) record();
-			void submit(!!party, score(m.riders[seat]), notify);
+			void submitResult(m, seat, !!party, (message) =>
+				window.setTimeout(() => notify(message), 0),
+			);
 		}
 		ui("");
 	}
@@ -341,35 +374,7 @@ function frame(t: number) {
 		lastTarget = view.target;
 	}
 	if (running) sound.play(!!m && m.time < 15, m?.riders[seat].vx ?? 0);
-	const { scale, dpr } = stage;
-	c.resetTransform();
-	c.drawImage(sheet, 0, 0);
-	c.setTransform(
-		dpr * scale,
-		0,
-		0,
-		dpr * scale,
-		dpr * (innerWidth / 2 - 720 * scale),
-		dpr * (innerHeight / 2 - 440 * scale),
-	);
-	c.save();
-	if (m) {
-		view.w = innerWidth / scale;
-		view.h = innerHeight / scale;
-		view.speaking.clear();
-		party?.players.forEach((p, i) => {
-			if (party?.voice?.active(i === seat ? "self" : p.id))
-				view.speaking.add(i);
-		});
-		view.render(c, m, seat, t);
-		input.draw(c);
-		if (m.phase === "result")
-			for (let i = 0; i < 80; i++) {
-				c.fillStyle = colors[i % 4];
-				c.fillRect((i * 137) % 1440, (i * 51 + t * 0.1) % 900, 8, 15);
-			}
-	} else cover.render(c, t * 0.001, zh);
-	c.restore();
+	renderStage(m, view, seat, t, party, input.draw, cover, zh);
 	requestAnimationFrame(frame);
 }
 ui();

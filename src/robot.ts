@@ -13,7 +13,8 @@ export function think(m: Match, r: Rider) {
 		m.act(id, { type: "erase", a: [x + 1, y - 0.45], b: [x + 2, y + 1] });
 		k.hop = true;
 	}
-	if (m.tick < 1020 || (m.map === 0 && x < 19 && m.tick < 1200)) return;
+	if ((!m.course && m.tick < 1020) || (m.map === 0 && x < 19 && m.tick < 1200))
+		return;
 	let h = m.ground(x, y, 8);
 	if (!Number.isFinite(h)) return;
 	for (let j = 1; j <= (id === 1 ? 17 : 11); j++) {
@@ -25,7 +26,22 @@ export function think(m: Match, r: Rider) {
 				other = m.ground(x + end, h + 5, 15);
 				if (Number.isFinite(other)) break;
 			}
-			if (!Number.isFinite(other)) break;
+			if (!Number.isFinite(other)) {
+				if (m.course && x + j >= m.end && j <= [7, 10, 14][m.difficulty]) {
+					const a = x + j - 1;
+					const span = [6, 9, 12][m.difficulty];
+					const rise = (m.random() - 0.5) * (2 - m.difficulty);
+					m.act(id, {
+						type: "draw",
+						points: [
+							[a - 0.2, h],
+							[a + span / 2, h + rise],
+							[a + span, h],
+						],
+					});
+				}
+				break;
+			}
 			if (
 				id === 1 &&
 				r.falls === 0 &&

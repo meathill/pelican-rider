@@ -324,7 +324,7 @@ export class View extends Camera {
 				score(r).toFixed(1) +
 				" m  ·  " +
 				choose("Erased ", "擦除 ") +
-				"−" +
+				(r.spent >= 0.05 ? "−" : "") +
 				r.spent.toFixed(1) +
 				" m",
 			620,

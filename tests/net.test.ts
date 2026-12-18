@@ -38,3 +38,27 @@ it("三帧里程之间保留轨道变更", () => {
 	for (const c of host.track.changes.splice(0)) client.track.change(c, false);
 	expect(client.track.lines).toEqual(host.track.lines);
 });
+it("未改动的涂鸦不重复传输，清空仍能同步", async () => {
+	const { packRiders, restoreState } = await import("../src/protocol");
+	const riders = new Match(0).riders;
+	const last: (typeof riders)[number]["art"][] = [];
+	riders[1].art = [
+		{
+			color: 0,
+			p: [
+				[1, 1],
+				[2, 2],
+			],
+		},
+	];
+	const previous = structuredClone(packRiders(riders, last));
+	const next = packRiders(riders, last);
+	expect(next[1].art).toBeUndefined();
+	const state = restoreState(
+		{ type: "state", riders: next, tick: 42, changes: [], events: [] },
+		riders,
+	);
+	expect(state.riders[1].art).toEqual(previous[1].art);
+	riders[1].art = [];
+	expect(packRiders(riders, last)[1].art).toEqual([]);
+});

@@ -28,6 +28,7 @@ export function keyboard(
 			return;
 		if (e.code === "KeyV") talk(true);
 		if (e.code === "Escape" && !e.repeat) {
+			e.preventDefault();
 			shortcut(e.code);
 			return;
 		}

@@ -1,3 +1,5 @@
+import { recordBest } from "./course";
+import { score, type Match } from "./match";
 import { storage } from "./storage";
 import { og } from "@opengamehq/sdk";
 import { saveRun, load } from "./scores";
@@ -72,11 +74,18 @@ export async function fetchBoard(online: boolean) {
 				(me.ok && me.value ? tr("you") + " · #" + me.value.rank : "");
 	} catch {}
 }
-export async function submit(
+export async function submitResult(
+	game: Match,
+	seat: number,
 	online: boolean,
-	meters: number,
 	notify: (s: string) => void,
 ) {
+	const meters = score(game.riders[seat]);
+	if (game.course) {
+		if (!recordBest(game.course, meters))
+			notify(choose("Session scores only", "成绩仅保留在当前页面"));
+		return;
+	}
 	const id = key(online),
 		log = saveRun(load(id), meters);
 	try {

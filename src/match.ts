@@ -1,3 +1,4 @@
+import type { MapChoice, Course } from "./course";
 import { Bike, wrap } from "./bike";
 import { isDoodle, type Doodle } from "./doodle";
 import { Track, clamp, type Point } from "./track";
@@ -77,8 +78,22 @@ export class Match {
 	map: number;
 	difficulty: number;
 	effect: (id: number, e: Effect) => void = () => {};
-	constructor(map: number, difficulty = 1, seed = 123) {
-		this.map = map;
+	course?: Course;
+	end = 0;
+	constructor(map: MapChoice, difficulty = 1, seed = 123) {
+		this.map = typeof map === "number" ? map : -1;
+		if (typeof map !== "number") {
+			this.course = map;
+			this.track.draw(-1, [
+				[-11, 9],
+				[-11, 0],
+				[0, 0],
+			]);
+			for (const line of map.lines) {
+				this.track.draw(-1, line);
+				for (const [x] of line) this.end = Math.max(this.end, x);
+			}
+		}
 		this.difficulty = difficulty;
 		this.seed = seed;
 		this.extend();
@@ -102,6 +117,7 @@ export class Match {
 		);
 	}
 	extend() {
+		if (this.course) return;
 		const far = Math.max(...this.riders.map((r) => r.x)) + 100;
 		while (this.chunks * 120 < far)
 			terrain(this.track, this.map, this.chunks++);
