@@ -17,6 +17,7 @@ export function keyboard(
 		});
 	}
 	window.onkeydown = (e) => {
+		if (document.querySelector("dialog[open]")) return;
 		if (
 			e.target instanceof HTMLInputElement ||
 			e.target instanceof HTMLSelectElement ||

@@ -24,9 +24,9 @@ try {
 			.click({ timeout: 2000 });
 	await page.screenshot({ path: "output/playwright/final.png" });
 	await click("maps");
-	await page.locator("#map").selectOption("3");
+	await page.locator('[data-map="3"]').click();
 	await page.locator("#diff").selectOption("2");
-	await click("back");
+	await page.locator("dialog [data-confirm]").click();
 	await click("solo");
 	await page.waitForTimeout(900);
 	await page.screenshot({ path: "output/playwright/portable-prep.png" });

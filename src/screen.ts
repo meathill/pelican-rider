@@ -1,3 +1,4 @@
+import { artPanel } from "./controls";
 import { colors } from "./bird";
 import { escapeText } from "./dialogs";
 import { scoreboard, fetchBoard } from "./platform";
@@ -5,20 +6,9 @@ import type { Replay } from "./replay";
 import { score, type Match, type Action } from "./match";
 import { settings, results, resultArt } from "./dialogs";
 import { prefs } from "./audio";
-import {
-	main,
-	menu,
-	choose,
-	top,
-	btn,
-	tr,
-	panel,
-	mapPanel,
-	help,
-	tool,
-} from "./menu";
+import { main, menu, choose, top, btn, tr, help, tool } from "./menu";
 import { multiplayer, type Party } from "./party";
-import { sketch } from "./controls";
+import type { Sketch } from "./controls";
 export function screen(
 	next: string,
 	m: Match | undefined,
@@ -29,6 +19,7 @@ export function screen(
 	eraser: boolean,
 	act: (a: Action) => void,
 	replay: Replay,
+	sketch: Sketch,
 ) {
 	const dialog = next;
 	const r = m?.riders[seat];
@@ -82,16 +73,7 @@ export function screen(
 	}
 	if (next === "settings") html += settings(m);
 	if (next === "help") html += help();
-	if (next === "maps") html += mapPanel(map, diff);
-	if (next === "sketch" && r)
-		html += panel(
-			tr("sketch"),
-			'<canvas id="art" width="440" height="320"></canvas><div class="row"><button class="small" data-color="red"></button><button class="small" data-color="black"></button><button id="clear">' +
-				tr("clear") +
-				"</button>" +
-				btn("back", tr("done"), "check", "yellow") +
-				"</div>",
-		);
+	if (m?.phase === "prep" && !dialog) html += artPanel();
 	if (next === "party") html += multiplayer();
 	if (next === "board" || next === "online")
 		html += scoreboard(next === "online");
@@ -103,5 +85,5 @@ export function screen(
 	main.innerHTML = html;
 	if (next === "board" || next === "online") void fetchBoard(next === "online");
 	if (m?.phase === "result") resultArt(m, seat);
-	if (next === "sketch" && r) sketch(seat, r.art, act);
+	if (m?.phase === "prep" && !dialog) sketch.mount(seat, act);
 }

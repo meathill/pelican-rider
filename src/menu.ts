@@ -104,24 +104,6 @@ export function options(key: Key, id: string, data: string[], value: number) {
 	);
 }
 export const back = () => btn("back", tr("back"), "arrow-left");
-export function mapPanel(map: number, diff: number) {
-	return panel(
-		tr("map"),
-		options(
-			"map",
-			"map",
-			Array.from({ length: 6 }, (_, i) => mapName(i)),
-			map,
-		) +
-			options(
-				"difficulty",
-				"diff",
-				[tr("easy"), tr("normal"), tr("hard")],
-				diff,
-			) +
-			btn("back", tr("done"), "check", "yellow"),
-	);
-}
 export function help() {
 	return panel(
 		tr("help"),

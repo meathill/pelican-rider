@@ -1,3 +1,6 @@
+import { stage, notify } from "./stage";
+import { pickMap } from "./map-picker";
+import { Sketch } from "./controls";
 import { keyboard } from "./keyboard";
 import { storage } from "./storage";
 import { init, player, submit, inviteLink } from "./platform";
@@ -11,16 +14,16 @@ import "./style.css";
 import { Match, score, type Action } from "./match";
 import { View } from "./view";
 import { Cover } from "./cover";
-import { paper, sheet, setIcon } from "./paper";
+import { sheet } from "./paper";
 import { colors } from "./bird";
 
 import { Sound, prefs } from "./audio";
 import { main, tr, choose, zh, language } from "./menu";
 
+let sketch = new Sketch();
 const replay = new Replay();
 let party: Party | undefined;
-const canvas = document.querySelector("canvas")!,
-	c = canvas.getContext("2d")!;
+const { canvas, c } = stage;
 const cover = new Cover(),
 	sound = new Sound();
 let view = new View(),
@@ -32,31 +35,7 @@ let view = new View(),
 	eraser = false,
 	mutedByHost = false;
 let last = 0,
-	carry = 0,
-	scale = 1,
-	dpr = 1;
-let notice = 0;
-
-setIcon();
-function resize() {
-	scale = Math.min(innerWidth / 1440, innerHeight / 880);
-	dpr = Math.min(devicePixelRatio, 2);
-	main.style.setProperty("--scale", String(scale));
-	canvas.width = innerWidth * dpr;
-	canvas.height = innerHeight * dpr;
-	paper(innerWidth, innerHeight, dpr);
-}
-window.onresize = resize;
-resize();
-function notify(message: string) {
-	const n =
-		document.querySelector(".note") ??
-		main.appendChild(document.createElement("div"));
-	n.className = "note";
-	n.textContent = message;
-	clearTimeout(notice);
-	notice = window.setTimeout(() => n.remove(), 2300);
-}
+	carry = 0;
 function act(a: Action) {
 	if (party) party.act(a);
 	else m?.act(seat, a);
@@ -66,6 +45,8 @@ function play(game: Match) {
 	replay.clear();
 	if (prefs.auto) record();
 	view = new View(seat);
+	sketch = new Sketch();
+	if (sketch.art.length) act({ type: "sketch", art: sketch.art });
 	eraser = false;
 	keys.clear();
 	game.effect = (i, e) => {
@@ -109,18 +90,13 @@ function ui(next = dialog) {
 		keys.clear();
 		act({ type: "ride", lean: 0, hop: false });
 	}
-	screen(next, m, seat, party, map, diff, eraser, act, replay);
+	sketch.finish?.();
+	screen(next, m, seat, party, map, diff, eraser, act, replay, sketch);
 	updateFollow();
 }
 main.oninput = (e) => {
 	const el = e.target as HTMLInputElement;
 	const k = el.id;
-	if (k === "online-map" && party?.owner) {
-		party.map = +el.value;
-		party.sync();
-	}
-	if (k === "map") map = +el.value;
-	if (k === "diff") diff = +el.value;
 	if (k === "music" || k === "sound" || k === "volume" || k === "voice")
 		prefs[k] = +el.value;
 	if (k === "include" || k === "auto") prefs[k] = el.checked;
@@ -184,6 +160,21 @@ main.onclick = async (e) => {
 		return;
 	}
 	switch (key) {
+		case "maps": {
+			const room = party;
+			pickMap(room?.map ?? map, room ? undefined : diff, (selected, level) => {
+				if (room?.owner) {
+					room.map = selected;
+					room.sync();
+				} else {
+					map = selected;
+					diff = level;
+				}
+				ui();
+				main.querySelector<HTMLButtonElement>("[data-id=maps]")?.focus();
+			});
+			return;
+		}
 		case "rec":
 			record();
 			break;
@@ -309,17 +300,16 @@ const input = pointer(
 	cover,
 	sound,
 	act,
-	ui,
 	() => m,
 	() => view,
 	() => dialog,
 	() => seat,
 	() => eraser,
-	() => scale,
+	() => stage.scale,
 );
 let lastTarget: number | null = null;
 function frame(t: number) {
-	const running = !!party || (!mutedByHost && (!dialog || dialog === "sketch"));
+	const running = !!party || (!mutedByHost && !dialog);
 	const phase = m?.phase,
 		wasDown = !!m?.riders[seat].down;
 	replay.update(t - last, notify);
@@ -328,6 +318,7 @@ function frame(t: number) {
 	while (carry >= 1000 / 60) {
 		if (running) {
 			if (m) {
+				if (m.tick === 899) sketch.finish?.();
 				if (party) party.step();
 				else m.step();
 				if (!party) m.track.changes.length = 0;
@@ -350,6 +341,7 @@ function frame(t: number) {
 		lastTarget = view.target;
 	}
 	if (running) sound.play(!!m && m.time < 15, m?.riders[seat].vx ?? 0);
+	const { scale, dpr } = stage;
 	c.resetTransform();
 	c.drawImage(sheet, 0, 0);
 	c.setTransform(

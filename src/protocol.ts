@@ -1,3 +1,4 @@
+import { isDoodle } from "./doodle";
 import type { Action, Effect, Rider } from "./match";
 import type { Point, Line } from "./track";
 import { distance } from "./track";
@@ -53,13 +54,7 @@ export function accept(a: Action) {
 		case "erase":
 			return point(a.a) && point(a.b) && distance(a.a, a.b) < 130;
 		case "sketch":
-			return (
-				Array.isArray(a.art) &&
-				JSON.stringify(a.art).length <= 2048 &&
-				a.art.every((d) => d && Array.isArray(d.p) && d.p.every(point))
-			);
-		default:
-			return false;
+			return isDoodle(a.art);
 	}
 }
 export function blend(a: Rider, b: Rider, t: number) {

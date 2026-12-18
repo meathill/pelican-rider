@@ -12,8 +12,8 @@ const words = {
 	back: ["Back", "返回"],
 	ready: ["Get ready!", "准备！"],
 	place: [
-		"Drag your bird · Click to doodle · Draw a ramp",
-		"拖动鹈鹕选位 · 点击涂鸦 · 画个跳台",
+		"Drag your bird · Shift + drag to pan",
+		"拖动鹈鹕选位 · Shift 拖动画面",
 	],
 	draw: ["Draw", "画笔"],
 	erase: ["Erase", "橡皮"],

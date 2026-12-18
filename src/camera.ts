@@ -23,6 +23,11 @@ export class Camera {
 	world(x: number, y: number): Point {
 		return [(x - 720) / this.scale + this.x, (440 - y) / this.scale + this.y];
 	}
+	zoomBy(factor: number) {
+		const prev = this.zoom;
+		this.zoom = clamp(prev * factor, 0.6, 1.6);
+		this.scale *= this.zoom / prev;
+	}
 	pan(dx: number, dy: number) {
 		this.target = null;
 		this.x -= dx / this.scale;
@@ -32,11 +37,11 @@ export class Camera {
 		this.target = id;
 	}
 	update(m: Match, t: number) {
-		if (this.freeze || this.drawing) return;
+		if (this.freeze || this.drawing || this.target === null) return;
 		const prep = m.phase === "prep";
 		const f = clamp((t - this.start) / 500, 0, 1);
 		this.scale = (prep ? 42 : 36) * this.zoom * (1 + 0.32 * (1 - f) ** 2);
-		if (this.target === null) return;
+
 		const r = m.riders[this.target];
 		this.x +=
 			((prep ? r.x + 3 : r.x + 7 + clamp(r.vx * 0.2, 0, 4)) - this.x) *

@@ -11,7 +11,7 @@ import {
 	blend,
 	code,
 } from "./protocol";
-import { back, btn, tr, panel, tool, mapName, options } from "./menu";
+import { back, btn, tr, panel, tool, mapName } from "./menu";
 import { escapeText } from "./dialogs";
 import type { Key } from "./locale";
 export function multiplayer() {
@@ -315,13 +315,9 @@ export class Party {
 					? ""
 					: btn("copy", tr("copy"), "link") +
 						(this.owner
-							? options(
-									"map",
-									"online-map",
-									Array.from({ length: 6 }, (_, i) => mapName(i)),
-									this.map,
-								) + btn("begin", tr("start"), "play", "yellow")
-							: "<p>" + tr("waiting") + "</p>")) +
+							? btn("maps", mapName(this.map), "map-trifold") +
+								btn("begin", tr("start"), "play", "yellow")
+							: "<p>" + mapName(this.map) + " · " + tr("waiting") + "</p>")) +
 				'<div class="row">' +
 				btn("home", tr("back"), "arrow-left") +
 				(this.quick || !this.voice

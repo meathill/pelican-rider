@@ -1,5 +1,5 @@
 import { Bike, wrap } from "./bike";
-import type { Doodle } from "./bird";
+import { isDoodle, type Doodle } from "./doodle";
 import { Track, clamp, type Point } from "./track";
 import { terrain } from "./maps";
 import { think } from "./robot";
@@ -120,8 +120,7 @@ export class Match {
 					];
 				break;
 			case "sketch":
-				if (this.phase === "prep" && JSON.stringify(a.art).length <= 2048)
-					r.art = a.art;
+				if (this.phase === "prep" && isDoodle(a.art)) r.art = a.art;
 				break;
 			case "ride":
 				k.lean = clamp(a.lean, -1, 1);

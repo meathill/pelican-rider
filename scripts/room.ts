@@ -42,7 +42,9 @@ try {
 		await b.getByText("Bird1", { exact: false }).waitFor({ timeout: 13000 });
 	}
 	console.log("connected", await a.locator(".box").innerText());
-	await a.locator("#online-map").selectOption("0");
+	await a.locator(".box [data-id=maps]").click();
+	await a.locator('[data-map="0"]').click();
+	await a.locator("dialog [data-confirm]").click();
 	await a.locator("[data-id=begin]").click();
 	await b.locator("[data-id=draw]").waitFor({ timeout: 4000 });
 	await b.mouse.move(600, 405);

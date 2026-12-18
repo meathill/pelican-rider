@@ -15,6 +15,7 @@ pnpm exec opengame check . --build
 
 | 命令 | 验收范围 |
 | --- | --- |
+| `node scripts/prep.ts` | 中英文选图、取消、涂鸦保存和撤销 |
 | `node scripts/camera.ts` | 离线单文件追踪切换、Q/E、平移与落笔 |
 | `node scripts/portable-smoke.ts` | 完全断网打开单文件、中文菜单、切图、倒挂回环 |
 | `node scripts/solo.ts` | 加载后断网、缩放、中英切换、涂鸦、画线、翻车重生、帧率、录像下载、成绩与再开 |

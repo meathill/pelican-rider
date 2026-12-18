@@ -4,6 +4,7 @@ import { Match } from "../src/match";
 it("落笔锁定世界坐标，松手追踪原选手，自由视角下松手不回弹", () => {
 	const camera = new Camera(2),
 		m = new Match(0);
+	camera.start = 0;
 	m.tick = 910;
 	camera.update(m, 100);
 	camera.drawing = true;

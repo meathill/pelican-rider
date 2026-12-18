@@ -60,7 +60,13 @@ function hit(a: Point, b: Point, s: Point, e: Point, r: number) {
 	}
 	return [edge(0), edge(1)];
 }
-function cut(points: Point[], s: Point, e: Point, r: number, budget: number) {
+export function cut(
+	points: Point[],
+	s: Point,
+	e: Point,
+	r: number,
+	budget: number,
+) {
 	let cost = 0,
 		part = [points[0]];
 	const parts: Point[][] = [];

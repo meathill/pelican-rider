@@ -39,16 +39,17 @@ try {
 	await click("solo");
 	await page.waitForTimeout(850);
 	await shot("start");
-	await page.mouse.click(554, 403);
+
 	await page.locator("#art").waitFor({ timeout: 2500 });
-	await draw(550, 282, 646, 309);
+	const box = (await page.locator("#art").boundingBox())!;
+	await draw(box.x + 50, box.y + 85, box.x + 145, box.y + 60);
 	await shot("art");
-	await click("back");
 	await draw(734, 353, 974, 367);
 	await page.keyboard.press("F9");
 	await page.waitForTimeout(2600);
 	await page.keyboard.press("F9");
-	await page.locator(".crash").waitFor({ timeout: 30000 });
+	await page.locator("#art").waitFor({ state: "detached", timeout: 30000 });
+	await page.locator(".crash").waitFor({ timeout: 45000 });
 	await shot("crash");
 	await page.keyboard.press("r");
 	await page.keyboard.press("e");

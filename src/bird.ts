@@ -1,6 +1,6 @@
 import type { Point } from "./track";
 export type Pen = CanvasRenderingContext2D;
-export type Doodle = { black: boolean; p: Point[] }[];
+import { PALETTE, type Doodle } from "./doodle";
 export const ink = "#192539",
 	white = "#fffdf3",
 	gold = "#ffca32",
@@ -211,8 +211,8 @@ export function bird(
 	for (const d of doodle)
 		poly(
 			c,
-			d.p.map(([x, y]) => [x * 220 - 90, y * 160 - 157]),
-			d.black ? ink : hue,
+			d.p.map(([x, y]) => [x / 2 - 90, y / 2 - 157]),
+			PALETTE[d.color],
 			4,
 		);
 	c.restore();

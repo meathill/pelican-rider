@@ -1,4 +1,4 @@
-import { type Point, clamp, distance } from "./track";
+import { type Point, distance } from "./track";
 import { poly, colors, oval, type Pen } from "./bird";
 import type { Match, Action } from "./match";
 import type { View } from "./view";
@@ -8,7 +8,7 @@ export function pointer(
 	cover: Cover,
 	sound: { noise: (d: number, v: number) => void },
 	act: (a: Action) => void,
-	ui: (dialog: string) => void,
+
 	getGame: () => Match | undefined,
 	getView: () => View,
 	getDialog: () => string,
@@ -36,11 +36,7 @@ export function pointer(
 	canvas.onwheel = (e) => {
 		if (getGame() && !down) {
 			e.preventDefault();
-			getView().zoom = clamp(
-				getView().zoom * Math.exp(-e.deltaY * 0.001),
-				0.6,
-				1.6,
-			);
+			getView().zoomBy(Math.exp(-e.deltaY * 0.001));
 		}
 	};
 	canvas.onpointerdown = (e) => {
@@ -67,8 +63,8 @@ export function pointer(
 			!erase &&
 			distance([r.x, r.y + 0.4], p) < 1.42
 		);
-		if (drag) return;
 		if (m) getView().drawing = true;
+		if (drag) return;
 		stroke = [p];
 		if (erase) rub(p, p);
 	};
@@ -116,11 +112,7 @@ export function pointer(
 		canvas.style.cursor = "";
 		down = undefined;
 	}
-	canvas.onpointerup = (e) => {
-		const edit = drag && down && distance(down, pos(e)) < 6;
-		stop();
-		if (edit) ui("sketch");
-	};
+	canvas.onpointerup = stop;
 	canvas.onlostpointercapture = stop;
 	canvas.onpointercancel = stop;
 	return {
