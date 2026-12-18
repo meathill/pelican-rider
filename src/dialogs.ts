@@ -2,7 +2,7 @@ import { prefs } from "./audio";
 import { tr, choose, btn, panel } from "./menu";
 import { colors, bird } from "./bird";
 import { label } from "./paper";
-import type { Match } from "./match";
+import { score, type Match } from "./match";
 export function settings(m?: Match) {
 	return panel(
 		tr("settings"),
@@ -69,7 +69,7 @@ export function resultArt(game: Match, seat: number) {
 		'<div class="between"><span>' +
 		choose("Rider", "选手") +
 		"</span><span>" +
-		choose("Best · Crashes · Erased", "最远 · 摔车 · 擦除") +
+		choose("Score · Best · Erased · Falls", "成绩 · 最远 · 擦除 · 摔车") +
 		"</span></div>";
 	game.order().forEach((r, i) => {
 		const x = [245, 85, 405, 555][i],
@@ -90,11 +90,13 @@ export function resultArt(game: Match, seat: number) {
 			" " +
 			escapeText(r.id === seat ? tr("you") : r.name) +
 			"</b><span>" +
+			score(r).toFixed(1) +
+			" m · " +
 			r.best.toFixed(1) +
+			" m · −" +
+			r.spent.toFixed(1) +
 			" m · " +
 			r.falls +
-			" · " +
-			r.spent.toFixed(1) +
-			" m</span></div>";
+			"</span></div>";
 	});
 }

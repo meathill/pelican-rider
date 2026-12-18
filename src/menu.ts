@@ -127,15 +127,18 @@ export function help() {
 		tr("help"),
 		"<p>" +
 			choose(
-				"Four pelicans. Two minutes. Farthest wins!",
-				"四只鹈鹕，两分钟内跑得最远的获胜！",
+				"Four pelicans. Two minutes. Highest score wins!",
+				"四只鹈鹕，两分钟内成绩最高的获胜！",
 			) +
 			"</p>" +
 			[
 				["A / D", choose("Lean back / forward", "后仰 / 前倾")],
 				["Space", tr("jump")],
 				["LMB", choose("Draw a shared track", "按住左键画路，所有人可骑")],
-				["RMB / E", choose("Erase / switch tool", "按住右键擦除 / 切换工具")],
+				["Q / E", choose("Pencil / eraser", "铅笔 / 橡皮")],
+				["RMB", choose("Hold to erase", "按住右键擦除")],
+				["1–4", choose("Follow a rider", "切换追踪")],
+				["Shift + LMB", choose("Pan camera", "拖动画面")],
 				["R", tr("here")],
 				["Esc", tr("settings")],
 			]
@@ -143,8 +146,8 @@ export function help() {
 				.join("") +
 			"<p>" +
 			choose(
-				"Erase your lines for free. Ride 1 m to erase 1 m of another track.",
-				"擦自己的线免费。每骑 1 米，可以擦除其他轨道 1 米。",
+				"Erase your lines for free. Score = farthest distance − other track erased.",
+				"擦自己的线免费。成绩 = 最远距离 − 擦掉的其他轨道长度。",
 			) +
 			"</p>" +
 			back(),

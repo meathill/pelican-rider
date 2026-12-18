@@ -1,7 +1,8 @@
+import { Camera } from "./camera";
 import { type Pen, ink, white, colors, bird, oval, gold, poly } from "./bird";
 import { label, scenery, star } from "./paper";
 import { choose, tr } from "./menu";
-import type { Effect, Match, Rider } from "./match";
+import { score, type Effect, type Match, type Rider } from "./match";
 import { clamp, type Point } from "./track";
 import { clock } from "./locale";
 function tag(
@@ -23,26 +24,9 @@ function tag(
 	c.stroke();
 	label(c, s, x, y + 2, size);
 }
-export class View {
-	x = 0;
-	y = 0;
-	zoom = 1;
-	scale = 42;
-	w = 1440;
-	h = 880;
-	freeze = false;
-	start = performance.now();
+export class View extends Camera {
 	fx: { x: number; y: number; e: Effect; t: number; id: number }[] = [];
 	speaking = new Set<number>();
-	sx(x: number) {
-		return 720 + (x - this.x) * this.scale;
-	}
-	sy(y: number) {
-		return 440 - (y - this.y) * this.scale;
-	}
-	world(x: number, y: number): Point {
-		return [(x - 720) / this.scale + this.x, (440 - y) / this.scale + this.y];
-	}
 	add(r: Rider, e: Effect) {
 		if (!r) return;
 		this.fx.push({ x: r.x, y: r.y, e, t: performance.now(), id: r.id });
@@ -50,17 +34,7 @@ export class View {
 	render(c: Pen, m: Match, id: number, t: number) {
 		const r = m.riders[id],
 			prep = m.phase === "prep";
-		const f = clamp((t - this.start) / 500, 0, 1);
-		if (!this.freeze) {
-			this.scale = (prep ? 42 : 36) * this.zoom * (1 + 0.32 * (1 - f) ** 2);
-			this.x +=
-				((prep ? 1 : r.x + 7 + clamp(r.vx * 0.2, 0, 4)) - this.x) *
-				(prep ? 0.12 : 0.16);
-			this.y +=
-				((prep ? 2.5 : clamp(r.y + 2, m.map === 0 && r.x < 42 ? -1 : -6, 120)) -
-					this.y) *
-				0.08;
-		}
+		this.update(m, t);
 		scenery(c, this.x * 9, m.map);
 		if (prep) {
 			const x = this.sx(-10),
@@ -148,13 +122,17 @@ export class View {
 			const x = this.sx(o.x),
 				y = this.sy(o.y),
 				s = this.scale / 74;
-			if (o !== r && (x < 60 || x > 1380 || y < 70 || y > 840)) {
+			if (x < 60 || x > 1380 || y < 70 || y > 840) {
 				const xx = clamp(x, 86, 1350),
 					yy = 320 + edges[Number(x > 720)]++ * 132;
 				tag(
 					c,
 					(x < 720 ? "◀ " : "") +
-						Math.round(Math.abs(r.x - o.x)) +
+						Math.round(
+							Math.abs(
+								(this.target === null ? this.x : m.riders[this.target].x) - o.x,
+							),
+						) +
 						"m" +
 						(x >= 720 ? " ▶" : ""),
 					xx,
@@ -164,7 +142,8 @@ export class View {
 				this.avatar(c, o, xx, yy - 45, 0.28);
 				continue;
 			}
-			if (o !== r && !prep && Math.abs(r.x - o.x) < 2.5) c.globalAlpha = 0.48;
+			if (o !== r && o.id !== this.target && !prep && Math.abs(r.x - o.x) < 2.5)
+				c.globalAlpha = 0.48;
 			c.save();
 			c.translate(x, y);
 			c.rotate(-o.angle);
@@ -281,7 +260,7 @@ export class View {
 				ink,
 				3,
 			);
-			const max = Math.max(50, m.order()[0].best);
+			const max = Math.max(50, ...m.riders.map((o) => o.best));
 			for (const o of m.riders) {
 				const x = 480 + (480 * Math.max(0, o.x)) / max;
 				oval(c, x, 123, 8, 8, colors[o.id], 2);
@@ -330,7 +309,7 @@ export class View {
 			);
 			label(
 				c,
-				o.best.toFixed(1) + " m",
+				score(o).toFixed(1) + " m",
 				372,
 				y,
 				21,
@@ -341,8 +320,14 @@ export class View {
 		});
 		tag(
 			c,
-			(r.earned - r.spent).toFixed(1) + " / " + r.earned.toFixed(1) + " m",
-			527,
+			choose("Score ", "成绩 ") +
+				score(r).toFixed(1) +
+				" m  ·  " +
+				choose("Erased ", "擦除 ") +
+				"−" +
+				r.spent.toFixed(1) +
+				" m",
+			620,
 			826,
 			22,
 		);

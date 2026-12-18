@@ -20,6 +20,7 @@ export function pointer(
 	let stroke: Point[] = [],
 		cursor: Point = [0, 0],
 		down: Point | undefined,
+		pan = false,
 		drag = false,
 		erase = false;
 	function pos(e: PointerEvent): Point {
@@ -51,6 +52,12 @@ export function pointer(
 		canvas.setPointerCapture(e.pointerId);
 		cursor = pos(e);
 		down = cursor;
+		pan = !!m && (e.shiftKey || e.button === 1);
+		if (pan) {
+			getView().pan(0, 0);
+			canvas.style.cursor = "grabbing";
+			return;
+		}
 		erase = e.button === 2 || (eraser && !!m);
 		const p = point(),
 			r = m?.riders[seat];
@@ -61,6 +68,7 @@ export function pointer(
 			distance([r.x, r.y + 0.4], p) < 1.42
 		);
 		if (drag) return;
+		if (m) getView().drawing = true;
 		stroke = [p];
 		if (erase) rub(p, p);
 	};
@@ -69,8 +77,13 @@ export function pointer(
 		else cover.track.erase(0, a, b, Infinity);
 	}
 	canvas.onpointermove = (e) => {
+		const prev = cursor;
 		cursor = pos(e);
 		if (!down) return;
+		if (pan) {
+			getView().pan(cursor[0] - prev[0], cursor[1] - prev[1]);
+			return;
+		}
 		const p = point();
 		if (drag) {
 			if (distance(down, cursor) > 5) act({ type: "place", p });
@@ -98,6 +111,9 @@ export function pointer(
 		flush();
 		stroke = [];
 		drag = false;
+		pan = false;
+		getView().drawing = false;
+		canvas.style.cursor = "";
 		down = undefined;
 	}
 	canvas.onpointerup = (e) => {
@@ -106,6 +122,7 @@ export function pointer(
 		if (edit) ui("sketch");
 	};
 	canvas.onlostpointercapture = stop;
+	canvas.onpointercancel = stop;
 	return {
 		stop,
 		update() {

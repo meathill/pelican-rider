@@ -1,6 +1,6 @@
 import { Bike, wrap } from "./bike";
 import type { Doodle } from "./bird";
-import { Track, clamp, distance, type Point } from "./track";
+import { Track, clamp, type Point } from "./track";
 import { terrain } from "./maps";
 import { think } from "./robot";
 export type Action =
@@ -40,7 +40,6 @@ function rider(id: number) {
 		falls: 0,
 		best: 0,
 		at: 0,
-		earned: 0,
 		spent: 0,
 		wait: 0,
 		off: false,
@@ -49,6 +48,12 @@ function rider(id: number) {
 	};
 }
 export type Rider = ReturnType<typeof rider>;
+export function score(r: Rider) {
+	return Math.max(0, r.best - r.spent);
+}
+function tenths(r: Rider) {
+	return Math.round(score(r) * 10);
+}
 export class Match {
 	track = new Track();
 	riders = [0, 1, 2, 3].map(rider);
@@ -93,10 +98,7 @@ export class Match {
 	}
 	order() {
 		return [...this.riders].sort(
-			(a, b) =>
-				Math.round(b.best * 10) - Math.round(a.best * 10) ||
-				a.at - b.at ||
-				a.id - b.id,
+			(a, b) => tenths(b) - tenths(a) || a.at - b.at || a.id - b.id,
 		);
 	}
 	extend() {
@@ -137,8 +139,10 @@ export class Match {
 				break;
 			}
 			case "erase": {
-				const cost = this.track.erase(id, a.a, a.b, r.earned - r.spent);
+				const prev = tenths(r);
+				const cost = this.track.erase(id, a.a, a.b, score(r));
 				r.spent += cost;
+				if (tenths(r) !== prev) r.at = this.tick;
 				if (cost && this.tick - k.cool > 75) {
 					this.effect(id, "cut");
 					k.cool = this.tick;
@@ -250,16 +254,21 @@ export class Match {
 			this.effect(-1, "start");
 			return;
 		}
-		this.extend();
-		const lead = this.order()[0].id;
+		// 每五个计时步推进四个物理步。重生使用真实时间。
 		for (const r of this.riders) {
-			const i = r.id,
-				k = this.keys[i];
+			const i = r.id;
 			if (r.down) {
 				if (!--r.down || (r.ai && r.down === 105))
 					this.spawn(i, r.ai && r.best < 25 && i === 2 && r.falls % 3 === 1);
-				continue;
 			}
+		}
+		if (this.tick % 5 === 0) return;
+		this.extend();
+		const lead = this.order()[0].id;
+		for (const r of this.riders) {
+			if (r.down) continue;
+			const i = r.id,
+				k = this.keys[i];
 			const b = this.bikes[i]!;
 			if (r.ai) think(this, r);
 			if (this.map === 3) {
@@ -290,7 +299,7 @@ export class Match {
 			if (!b || r.wait) continue;
 			const { x, y } = b.frame.getPosition(),
 				v = b.frame.getLinearVelocity();
-			r.earned += distance([x, y], [r.x, r.y]);
+
 			Object.assign(r, {
 				x,
 				y,
@@ -300,8 +309,9 @@ export class Match {
 				angle: wrap(b.frame.getAngle()),
 			});
 			if (x > r.best) {
-				if (Math.round(x * 10) > Math.round(r.best * 10)) r.at = this.tick;
+				const prev = tenths(r);
 				r.best = x;
+				if (tenths(r) !== prev) r.at = this.tick;
 			}
 			const floor = b.floor;
 			if (floor.every((o) => o !== undefined) && Math.abs(r.angle) < 0.54) {

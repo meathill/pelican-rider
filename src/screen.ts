@@ -1,9 +1,22 @@
+import { colors } from "./bird";
+import { escapeText } from "./dialogs";
 import { scoreboard, fetchBoard } from "./platform";
 import type { Replay } from "./replay";
-import type { Match, Action } from "./match";
+import { score, type Match, type Action } from "./match";
 import { settings, results, resultArt } from "./dialogs";
 import { prefs } from "./audio";
-import { main, menu, top, btn, tr, panel, mapPanel, help, tool } from "./menu";
+import {
+	main,
+	menu,
+	choose,
+	top,
+	btn,
+	tr,
+	panel,
+	mapPanel,
+	help,
+	tool,
+} from "./menu";
 import { multiplayer, type Party } from "./party";
 import { sketch } from "./controls";
 export function screen(
@@ -25,10 +38,35 @@ export function screen(
 	else {
 		html +=
 			'<div class="row tools">' +
-			btn("draw", tr("draw"), "pencil-simple", eraser ? "" : "yellow") +
-			btn("erase", tr("erase"), "eraser", eraser ? "yellow" : "") +
+			btn(
+				"draw",
+				"Q · " + tr("draw"),
+				"pencil-simple",
+				eraser ? "" : "yellow",
+			) +
+			btn("erase", "E · " + tr("erase"), "eraser", eraser ? "yellow" : "") +
 			"</div>";
 		html += replay.control();
+		html +=
+			'<div class="row follow"><span>' +
+			choose("Follow", "追踪") +
+			"</span>" +
+			m.riders
+				.map(
+					(o) =>
+						'<button data-follow="' +
+						o.id +
+						'" style="--hue:' +
+						colors[o.id] +
+						'"><b>' +
+						(o.id + 1) +
+						"</b>" +
+						escapeText(o.id === seat ? tr("you") : o.name.slice(0, 7)) +
+						"</button>",
+				)
+				.join("") +
+			"</div>";
+
 		if (r?.down && !dialog)
 			html +=
 				'<section class="box crash"><h2>' +
@@ -36,7 +74,7 @@ export function screen(
 				"</h2><p>#" +
 				(m.order().indexOf(r) + 1) +
 				" · " +
-				r.best.toFixed(1) +
+				score(r).toFixed(1) +
 				' m</p><div class="row">' +
 				btn("here", "R · " + tr("here"), "", "yellow") +
 				btn("restart", tr("restart"), "flag") +

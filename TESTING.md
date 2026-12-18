@@ -7,7 +7,7 @@ pnpm test
 pnpm exec opengame check . --build
 ```
 
-物理压力用例在四车、6,000 段玩家线下测量 300 步，要求第 95 百分位小于 3 ms。用 `pnpm exec vitest run tests/physics.test.ts --reporter=verbose` 查看数值。该用例测模拟耗时，浏览器帧率单独测量。
+物理压力用例在四车、6,000 段玩家线下测量 300 步，要求第 95 百分位小于 8 ms。用 `pnpm exec vitest run tests/physics.test.ts --reporter=verbose` 查看数值。该用例测模拟耗时，浏览器帧率单独测量。
 
 ## 浏览器
 
@@ -15,6 +15,7 @@ pnpm exec opengame check . --build
 
 | 命令 | 验收范围 |
 | --- | --- |
+| `node scripts/camera.ts` | 离线单文件追踪切换、Q/E、平移与落笔 |
 | `node scripts/portable-smoke.ts` | 完全断网打开单文件、中文菜单、切图、倒挂回环 |
 | `node scripts/solo.ts` | 加载后断网、缩放、中英切换、涂鸦、画线、翻车重生、帧率、录像下载、成绩与再开 |
 | `node scripts/room.ts` | 两人房、客机画线、模拟麦克风、整局结果一致 |

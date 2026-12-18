@@ -9,11 +9,11 @@ it("准备、摔车、自动回场和结算", () => {
 	const best = r.best;
 	expect(best).toBeGreaterThan(0);
 	m.crash(0);
-	const earned = r.earned;
+	const spent = r.spent;
 	for (let i = 0; i < 150; i++) m.step();
 	expect(r.down).toBe(0);
 	expect(r.best).toBe(best);
-	expect(r.earned).toBe(earned);
+	expect(r.spent).toBe(spent);
 	m.tick = 8099;
 	m.step();
 	expect(m.phase).toBe("result");

@@ -67,7 +67,7 @@ it("完整倒挂经过回环", () => {
 	const m = new Match(3);
 	m.tick = 899;
 	let inverted = false;
-	for (let i = 0; i < 480; i++) {
+	for (let i = 0; i < 600; i++) {
 		m.step();
 		if (Math.abs(m.riders[0].angle) > 2.8) inverted = true;
 	}

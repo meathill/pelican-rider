@@ -8,7 +8,7 @@ export function think(m: Match, r: Rider) {
 		k.lean = 0;
 		return;
 	}
-	if ((m.tick + id * 7) % delay !== 0) return;
+	if ((m.tick - Math.floor(m.tick / 5) + id * 7) % delay !== 0) return;
 	if (k.stuck > 40) {
 		m.act(id, { type: "erase", a: [x + 1, y - 0.45], b: [x + 2, y + 1] });
 		k.hop = true;

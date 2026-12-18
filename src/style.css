@@ -306,3 +306,31 @@ input[type="checkbox"] {
 	white-space: nowrap;
 	padding: 9px 13px;
 }
+.follow {
+	position: absolute;
+	left: 50%;
+	top: 156px;
+	transform: translateX(-50%);
+	gap: 10px;
+	white-space: nowrap;
+	font-size: 18px;
+}
+.follow button {
+	padding: 3px 10px;
+	gap: 7px;
+	font-size: 18px;
+	height: 39px;
+	border-width: 2px;
+	box-shadow: 2px 2px var(--ink);
+}
+.follow b {
+	background: var(--hue);
+	border-radius: 50%;
+	color: white;
+	line-height: 23px;
+	width: 23px;
+}
+.follow [aria-pressed="true"] {
+	background: var(--gold);
+	box-shadow: 2px 3px var(--ink);
+}

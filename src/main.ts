@@ -1,3 +1,4 @@
+import { keyboard } from "./keyboard";
 import { storage } from "./storage";
 import { init, player, submit, inviteLink } from "./platform";
 import { Replay } from "./replay";
@@ -7,7 +8,7 @@ import { pointer } from "./pointer";
 import { Party } from "./party";
 
 import "./style.css";
-import { Match, type Action } from "./match";
+import { Match, score, type Action } from "./match";
 import { View } from "./view";
 import { Cover } from "./cover";
 import { paper, sheet, setIcon } from "./paper";
@@ -35,7 +36,7 @@ let last = 0,
 	scale = 1,
 	dpr = 1;
 let notice = 0;
-const keys = new Set<string>();
+
 setIcon();
 function resize() {
 	scale = Math.min(innerWidth / 1440, innerHeight / 880);
@@ -64,7 +65,7 @@ function play(game: Match) {
 	m = game;
 	replay.clear();
 	if (prefs.auto) record();
-	view = new View();
+	view = new View(seat);
 	eraser = false;
 	keys.clear();
 	game.effect = (i, e) => {
@@ -109,6 +110,7 @@ function ui(next = dialog) {
 		act({ type: "ride", lean: 0, hop: false });
 	}
 	screen(next, m, seat, party, map, diff, eraser, act, replay);
+	updateFollow();
 }
 main.oninput = (e) => {
 	const el = e.target as HTMLInputElement;
@@ -167,7 +169,12 @@ function connect(mode: string, invite?: string) {
 		.catch(() => room.hooks.fail("failed"));
 }
 main.onclick = async (e) => {
-	const key = (e.target as HTMLElement).closest("button")?.dataset.id;
+	const button = (e.target as HTMLElement).closest("button");
+	if (button?.dataset.follow) {
+		follow(Number(button.dataset.follow));
+		return;
+	}
+	const key = button?.dataset.id;
 	if (!key) return;
 	sound.tone(420, 640, 0.1);
 	const voice = party?.voice;
@@ -261,53 +268,42 @@ main.onclick = async (e) => {
 	}
 	ui();
 };
-function ride(hop = false) {
-	act({
-		type: "ride",
-		lean:
-			Number(keys.has("KeyA") || keys.has("ArrowLeft")) -
-			Number(keys.has("KeyD") || keys.has("ArrowRight")),
-		hop,
-	});
-}
-window.onkeydown = (e) => {
-	if (e.target instanceof HTMLInputElement) return;
-	if (e.code === "KeyV") party?.voice?.talk(true);
-	if (e.code === "Escape" && !e.repeat) {
-		if (party && !m && dialog === "lobby") exit();
-		else ui(dialog ? (party && !m ? "lobby" : "") : "settings");
-	}
-	if (!m || dialog || m.phase === "result") return;
-	if (e.code === "Space") e.preventDefault();
-	if (e.repeat) return;
-	if (e.code === "F9") {
-		e.preventDefault();
-		record();
-		ui();
-		return;
-	}
-	if (e.code === "KeyE") {
-		eraser = !eraser;
-		ui();
-	}
-	if (e.code === "KeyR") {
-		act({ type: "restart", start: false });
-		ui();
-	}
-	keys.add(e.code);
-	ride(e.code === "Space");
-};
-window.onkeyup = (e) => {
-	if (e.code === "KeyV") party?.voice?.talk(false);
-	keys.delete(e.code);
-	ride();
-};
-window.onblur = () => {
-	party?.voice?.talk(false);
+
+function follow(id: number) {
 	input.stop();
-	keys.clear();
-	ride();
-};
+	view.follow(id);
+	updateFollow();
+}
+function updateFollow() {
+	for (const el of main.querySelectorAll<HTMLButtonElement>("[data-follow]")) {
+		el.setAttribute(
+			"aria-pressed",
+			String(Number(el.dataset.follow) === view.target),
+		);
+	}
+}
+const keys = keyboard(
+	act,
+	(key) => {
+		if (key === "Escape") {
+			if (party && !m && dialog === "lobby") exit();
+			else ui(dialog ? (party && !m ? "lobby" : "") : "settings");
+		} else if (/^Digit[1-4]$/.test(key)) follow(Number(key.slice(-1)) - 1);
+		else if (key === "F9") {
+			record();
+			ui();
+		} else if (key === "KeyQ" || key === "KeyE") {
+			eraser = key === "KeyE";
+			ui();
+		} else if (key === "KeyR") {
+			act({ type: "restart", start: false });
+			ui();
+		}
+	},
+	() => !!m && !dialog && m.phase !== "result",
+	(on) => party?.voice?.talk(on),
+	() => input.stop(),
+);
 const input = pointer(
 	canvas,
 	cover,
@@ -321,6 +317,7 @@ const input = pointer(
 	() => eraser,
 	() => scale,
 );
+let lastTarget: number | null = null;
 function frame(t: number) {
 	const running = !!party || (!mutedByHost && (!dialog || dialog === "sketch"));
 	const phase = m?.phase,
@@ -342,12 +339,16 @@ function frame(t: number) {
 		input.stop();
 		if (m.phase === "result") {
 			if (replay.active) record();
-			void submit(!!party, m.riders[seat].best, notify);
+			void submit(!!party, score(m.riders[seat]), notify);
 		}
 		ui("");
 	}
 	view.freeze = !running;
 	input.update();
+	if (view.target !== lastTarget) {
+		updateFollow();
+		lastTarget = view.target;
+	}
 	if (running) sound.play(!!m && m.time < 15, m?.riders[seat].vx ?? 0);
 	c.resetTransform();
 	c.drawImage(sheet, 0, 0);
